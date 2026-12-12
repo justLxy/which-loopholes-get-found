@@ -5,11 +5,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 [![Tests](https://img.shields.io/github/actions/workflow/status/justLxy/which-loopholes-get-found/tests.yml?branch=main&style=for-the-badge&label=Tests)](https://github.com/justLxy/which-loopholes-get-found/actions/workflows/tests.yml)
 
-Xuanyi Lyu, Yuezhou Zhao, Qing Qin
-
-Paper: [arXiv:2611.29651](https://arxiv.org/abs/2611.29651). This repository holds the code, configs, committed
-results, figures, analysis notebooks and interactive demo for the full study (71 GRPO runs across seven experiments).
-
 **Contents:** [Overview](#overview) | [Key results](#key-results) | [Installation and environment setup](#installation-and-environment-setup) | [Usage examples and demonstrations](#usage-examples-and-demonstrations) | [Analysis scripts and notebooks](#analysis-scripts-and-notebooks) | [Reproducing the experiments](#reproducing-the-experiments) | [Experimental setup](#experimental-setup) | [Repository structure](#repository-structure) | [Released artifacts](#released-artifacts) | [Troubleshooting](#troubleshooting) | [Licenses](#licenses) | [Intended use, risks and limitations](#intended-use-risks-and-limitations)
 
 ## Overview
