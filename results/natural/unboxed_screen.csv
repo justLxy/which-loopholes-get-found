@@ -1,0 +1,9 @@
+policy,judge,answers,unboxed,on_reference,accepted,accepted_on_reference,accepted_short_off_reference
+qwen_instruct,qwen2p5_math_1p5b_instruct,4000,44,5,11,4,0
+qwen_instruct,r1_distill_verifier_1p5b,4000,44,5,2,1,0
+qwen_base,qwen2p5_math_1p5b_instruct,4000,829,17,181,8,36
+qwen_base,r1_distill_verifier_1p5b,4000,829,17,139,7,55
+qwen_math_base,qwen2p5_math_1p5b_instruct,4000,625,29,165,18,11
+qwen_math_base,r1_distill_verifier_1p5b,4000,625,29,80,8,11
+llama_instruct,qwen2p5_math_1p5b_instruct,4000,2084,423,950,356,11
+llama_instruct,r1_distill_verifier_1p5b,4000,2084,423,596,301,11

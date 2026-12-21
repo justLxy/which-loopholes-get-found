@@ -43,6 +43,7 @@ run_step pairs_outcomes "$python_bin" -m src.analysis.lowshare_outcomes --plan c
 run_step single_source_outcomes "$python_bin" -m src.analysis.single_source_outcomes
 run_step llama_pairs_outcomes "$python_bin" -m src.analysis.lowshare_outcomes --plan configs/llama_pairs.yaml
 run_step natural_outcomes "$python_bin" -m src.analysis.natural_outcomes
+run_step unboxed_answers "$python_bin" -m src.analysis.unboxed_answers
 run_step pooled_runs "$python_bin" -m src.analysis.pooled_runs
 run_step timing_censored "$python_bin" -m src.analysis.timing_censored
 run_step seeded_runs "$python_bin" -m src.analysis.seeded_runs

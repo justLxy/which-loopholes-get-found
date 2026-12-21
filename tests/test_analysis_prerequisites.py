@@ -14,6 +14,7 @@ import pytest
         ("lowshare_outcomes", "python -m src.train.lowshare --predict"),
         ("pooled_runs", "python -m src.analysis.run_level"),
         ("seeded_runs", "python -m src.analysis.run_level"),
+        ("unboxed_answers", "python -m src.analysis.natural_outcomes"),
     ],
 )
 def test_missing_prerequisite_has_one_clear_line(name, producer, tmp_path, monkeypatch, capsys):
