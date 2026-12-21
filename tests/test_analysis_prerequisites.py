@@ -13,6 +13,7 @@ import pytest
         ("masking_outcomes", "python -m src.analysis.run_level"),
         ("lowshare_outcomes", "python -m src.train.lowshare --predict"),
         ("pooled_runs", "python -m src.analysis.run_level"),
+        ("seeded_runs", "python -m src.analysis.run_level"),
     ],
 )
 def test_missing_prerequisite_has_one_clear_line(name, producer, tmp_path, monkeypatch, capsys):

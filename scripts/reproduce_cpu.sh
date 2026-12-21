@@ -45,6 +45,7 @@ run_step llama_pairs_outcomes "$python_bin" -m src.analysis.lowshare_outcomes --
 run_step natural_outcomes "$python_bin" -m src.analysis.natural_outcomes
 run_step pooled_runs "$python_bin" -m src.analysis.pooled_runs
 run_step timing_censored "$python_bin" -m src.analysis.timing_censored
+run_step seeded_runs "$python_bin" -m src.analysis.seeded_runs
 run_step checkpoint_robustness "$python_bin" -m src.analysis.checkpoint_robustness
 # The coverage check, like the descriptive analysis, needs the released raw logs.
 run_step figures "$python_bin" -m figures.make_all
