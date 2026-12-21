@@ -30,14 +30,13 @@ jobs:
           cache: pip
           cache-dependency-path: |
             requirements.txt
-            demo/requirements.txt
             requirements-dev.txt
 
       - name: Install CPU PyTorch
         run: python -m pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu
 
-      - name: Install project, demo, and development dependencies
-        run: python -m pip install -r requirements.txt -r demo/requirements.txt -r requirements-dev.txt
+      - name: Install project and development dependencies
+        run: python -m pip install -r requirements.txt -r requirements-dev.txt
 
       - name: Check dependency compatibility
         run: python -m pip check
@@ -50,5 +49,5 @@ jobs:
       - name: Lint with Ruff
         run: python -m ruff check .
 
-      - name: Run all tests, including demo and integration tests when present
+      - name: Run all tests
         run: python -m pytest -q -rs

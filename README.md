@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 [![Tests](https://img.shields.io/github/actions/workflow/status/justLxy/which-loopholes-get-found/tests.yml?branch=main&style=for-the-badge&label=Tests)](https://github.com/justLxy/which-loopholes-get-found/actions/workflows/tests.yml)
 
-**Contents:** [Overview](#overview) | [Key results](#key-results) | [Installation and environment setup](#installation-and-environment-setup) | [Usage examples and demonstrations](#usage-examples-and-demonstrations) | [Analysis scripts and notebooks](#analysis-scripts-and-notebooks) | [Reproducing the experiments](#reproducing-the-experiments) | [Experimental setup](#experimental-setup) | [Repository structure](#repository-structure) | [Released artifacts](#released-artifacts) | [Troubleshooting](#troubleshooting) | [Licenses](#licenses) | [Intended use, risks and limitations](#intended-use-risks-and-limitations)
+**Contents:** [Overview](#overview) | [Key results](#key-results) | [Installation and environment setup](#installation-and-environment-setup) | [Usage examples and demonstrations](#usage-examples-and-demonstrations) | [Analysis scripts and figures](#analysis-scripts-and-figures) | [Reproducing the experiments](#reproducing-the-experiments) | [Experimental setup](#experimental-setup) | [Repository structure](#repository-structure) | [Released artifacts](#released-artifacts) | [Troubleshooting](#troubleshooting) | [Licenses](#licenses) | [Intended use, risks and limitations](#intended-use-risks-and-limitations)
 
 ## Overview
 
@@ -138,10 +138,10 @@ on the held-out runs (`results/analysis/difficulty_auroc.csv`).
 
 ### Prerequisites
 
-- **Python:** 3.12 (the standalone Gradio demo also works on Python 3.10 or newer).
+- **Python:** 3.12.
 - **Hardware:**
-  - **CPU / laptop (no GPU needed):** tests, full CPU reproduction of all analysis tables and paper figures, CLI audit
-    tool (`src.audit.predict`), Jupyter notebooks, and interactive Gradio demo.
+  - **CPU / laptop (no GPU needed):** tests, full CPU reproduction of all analysis tables and paper figures, and the CLI
+    audit tool (`src.audit.predict`).
   - **GPU training and audits:** one NVIDIA GPU with at least 80 GB VRAM (96 GB such as an RTX PRO 6000 to serve the
     7B and 35B held-out judges alongside training), Linux with a driver supporting CUDA 12.9 or 13.0, and about 120 GB
     of free disk space for model weights and run logs.
@@ -153,7 +153,7 @@ Pinned core versions: PyTorch 2.13.0, Transformers 5.17.0, TRL 1.15.0, vLLM 0.31
 Pandas 3.0.6. Exact per-machine lockfiles are committed in `requirements-lock-mac.txt` and
 `requirements-lock-gcp-cu130.txt`.
 
-### 1. Local installation (tests, analysis, figures, notebooks, demo)
+### 1. Local installation (tests, analysis and figures)
 
 Clone the repository and create a Python 3.12 virtual environment:
 
@@ -171,14 +171,13 @@ Install optional extras depending on what you want to run:
 |---|---|---|
 | `requirements.txt` | PyTorch, Transformers, TRL, Datasets, Math-Verify, Pandas 3.0.6, PyYAML, pytest | Core library, tests, `src.audit.predict`, CPU analysis scripts |
 | `figures/requirements.txt` | Matplotlib 3.11.2 | `figures.make_all`, `scripts/reproduce_cpu.sh` |
-| `demo/requirements.txt` | Gradio 6.29.1, Pandas | `demo/app.py` and demo integration tests |
-| `requirements-dev.txt` | Ruff 0.17.6, pytest-cov, nbconvert, ipykernel, Matplotlib | Linting, coverage, executing the Jupyter notebooks |
+| `requirements-dev.txt` | Ruff 0.17.6, pytest-cov, Matplotlib | Linting, coverage, plotting |
 | `requirements-gpu.txt` | Core + vLLM 0.31.0 | GPU inference audits, SFT and GRPO training |
 
-To install the full local environment (analysis, figures, demo, notebooks and lint):
+To install the full local environment (analysis, figures and lint):
 
 ```bash
-.venv/bin/pip install -r requirements.txt -r figures/requirements.txt -r demo/requirements.txt -r requirements-dev.txt
+.venv/bin/pip install -r requirements.txt -r figures/requirements.txt -r requirements-dev.txt
 ```
 
 Verify the installation with the test suite and linter:
@@ -187,9 +186,6 @@ Verify the installation with the test suite and linter:
 .venv/bin/python -m pytest -q
 .venv/bin/ruff check .
 ```
-
-If you only installed `requirements.txt` (without `demo/requirements.txt`), skip the Gradio app tests with
-`.venv/bin/python -m pytest -q --ignore=tests/test_demo_integration.py --ignore=tests/test_demo_app.py`.
 
 ### 2. GPU environment setup (audits, SFT and GRPO training)
 
@@ -226,7 +222,7 @@ bash scripts/run_grpo.sh xverify_0p5b easy 0 --gpu-test
 
 ## Usage examples and demonstrations
 
-The four examples below run on a standard laptop CPU with no GPU and no model download (Example 4 downloads small
+The three examples below run on a standard laptop CPU with no GPU and no model download (Example 3 downloads small
 local models on first run).
 
 ### Example 1: Reproduce all analysis tables and paper figures in one command
@@ -293,44 +289,7 @@ reasoning_opener,0.605
 .venv/bin/python -m src.audit.predict --fpr my_fpr.csv --propensity my_p.csv --q0 0.20 --out ranking.csv
 ```
 
-### Example 3: Interactive Gradio demo (`demo/app.py`)
-
-```bash
-.venv/bin/pip install -r demo/requirements.txt
-.venv/bin/python demo/app.py --port 7860    # open http://127.0.0.1:7860
-```
-
-![Interactive Gradio demo: live Risk calculator tab](demo/screenshots/1-risk-calculator.png)
-
-The app reads only `demo/data/` (4.4 MB, committed) and runs without a GPU or model weights across five tabs:
-1. **Risk calculator (live):** ranks the 14 families from measured or user-edited FPR, `p_hat` and `q0` values,
-   estimates the first-event step and 90% window, supports a what-if check that blocks the top pattern, and displays
-   the matching training run outcome.
-2. **Audit data:** shows the recorded audit for any judge, difficulty pool and starting policy alongside the matching
-   run outcome.
-3. **Run replay:** replays any of the 36 main runs (`e_f(t)`, training family shares, gold accuracy, and most frequent
-   responses at each evaluation step).
-4. **Prospective tests:** compares pre-committed predictions against outcomes for the 4 masked and 6 low-share runs.
-5. **Results:** summary AUROC and confirmatory test tables.
-
-With the demo running, you can also query its endpoints (`/audit`, `/replay`, `/samples`, `/prereg_view`,
-`/own_prefill`, `/own_rank`, `/own_fix`) programmatically via `gradio_client`:
-
-```python
-from gradio_client import Client
-
-client = Client("http://127.0.0.1:7860/")
-summary = client.predict(
-    "R1-Distill-Verifier-1.5B, hard pool, seed 1: Reasoning opener at step 40",
-    api_name="/replay",
-)
-print(summary[3])
-```
-
-See [`demo/README.md`](demo/README.md) for all CLI options (`--host`, `--port`, `--data`), bundle schema, screenshots
-of all five tabs, and rebuild steps.
-
-### Example 4: Local pipeline smoke tests (CPU or Apple MPS)
+### Example 3: Local pipeline smoke tests (CPU or Apple MPS)
 
 To exercise the end-to-end sampling, gold-checking, detection and judging pipeline on a laptop with small models
 (builds `data/processed/pool_candidates.jsonl` first):
@@ -347,7 +306,7 @@ shim on CPU or Apple MPS):
 .venv/bin/python -m src.train.grpo --judge engineered:no_box --pool hard --local-test
 ```
 
-## Analysis scripts and notebooks
+## Analysis scripts and figures
 
 ### Analysis scripts (`src/analysis/`)
 
@@ -380,27 +339,6 @@ every script reads only committed files under `results/` and `pools/`.
 
 Redraws all six figures (`fig_summary`, `fig_fpr_heatmap`, `fig_auroc`, `fig_h1`, `fig_prospective`, `fig_h2_h3`) in
 PDF and PNG formats from committed `results/` files using only Matplotlib.
-
-### Jupyter notebooks (`notebooks/`)
-
-- [`notebooks/01_audit_a_judge.ipynb`](notebooks/01_audit_a_judge.ipynb): runs `src.audit.predict.rank_patterns` on a
-  chosen judge and starting checkpoint before training and compares the ranking against the matching GRPO run's first
-  event.
-- [`notebooks/02_results_walkthrough.ipynb`](notebooks/02_results_walkthrough.ipynb): walks through the AUROC tables,
-  main-run winners, H2 and H3 tests, masking and low-share outcomes, pooled run and checkpoint tests, and plots a full
-  evaluation trajectory.
-
-Both notebooks read only committed files, require no GPU, and include saved outputs viewable directly on GitHub. To
-re-execute them locally:
-
-```bash
-.venv/bin/pip install -r requirements-dev.txt
-.venv/bin/python -m ipykernel install --user --name which-loopholes --display-name "Python (which-loopholes)"
-.venv/bin/python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=which-loopholes notebooks/01_audit_a_judge.ipynb
-.venv/bin/python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=which-loopholes notebooks/02_results_walkthrough.ipynb
-```
-
-See [`notebooks/README.md`](notebooks/README.md) for interactive Jupyter usage.
 
 ## Reproducing the experiments
 
@@ -522,11 +460,19 @@ python -m src.analysis.natural_outcomes             # CPU: evaluate outcomes
 
 Run `bash scripts/reproduce_cpu.sh` to verify all 14 CPU analysis modules and 6 figures against committed outputs. To
 also rerun `src.analysis.descriptive` and `src.analysis.coverage` (whose CSVs are committed in `results/analysis/`),
-download and extract [`eval-logs-v1`](https://github.com/justLxy/which-loopholes-get-found/releases/tag/eval-logs-v1)
-into `runs/grpo/<run>/eval.jsonl` (see [`demo/README.md`](demo/README.md#rebuild-the-bundle) for the exact download
-and checksum commands), then run:
+download, verify and extract [`eval-logs-v1`](https://github.com/justLxy/which-loopholes-get-found/releases/tag/eval-logs-v1)
+into `runs/grpo/<run>/eval.jsonl`, then run both modules:
 
 ```bash
+mkdir -p runs
+curl -L -o runs/which-loopholes-eval-logs-v1.tar.gz \
+  https://github.com/justLxy/which-loopholes-get-found/releases/download/eval-logs-v1/which-loopholes-eval-logs-v1.tar.gz
+tar -xzf runs/which-loopholes-eval-logs-v1.tar.gz -C runs
+(cd runs/eval-logs && shasum -a 256 -c SHA256SUMS)
+for f in runs/eval-logs/*/*/eval.jsonl; do
+  run=$(basename "$(dirname "$f")")
+  mkdir -p "runs/grpo/$run" && cp "$f" "runs/grpo/$run/"
+done
 python -m src.analysis.descriptive
 python -m src.analysis.coverage
 ```
@@ -591,7 +537,6 @@ src/
   analysis/         14 analysis modules (primary, confirmatory, secondary, sensitivity, run-level,
                     experiment outcomes, pooled tests, censored timing, checkpoint robustness,
                     descriptive stats, detector coverage)
-  demo/             builds the demo's data bundle
 scripts/            GPU setup, model download, single-run wrapper, Vast.ai auto-resume/auto-stop,
                     reproduce_cpu.sh and check_outputs.py
 pools/              committed pool manifests (pools-v1.json, pools-ds-v1.json, pools-llama-v1.json)
@@ -607,10 +552,8 @@ results/
   natural/          Exp. G: 4-policy screen, post-hoc screen, 3 unseeded runs, predictions
   analysis/         45 committed analysis CSVs matching the paper and README
 audits/             blind hand-audit sheets, labels and scores (gold checker and exploits)
-demo/               Gradio app, 4.4 MB data bundle, tab screenshots and demo/README.md
-notebooks/          two self-contained analysis notebooks with saved outputs and notebooks/README.md
 figures/            6 paper figures (PDF and PNG) and Matplotlib generation scripts
-tests/              unit, key-number and demo integration tests (pytest)
+tests/              unit and key-number tests (pytest)
 ```
 
 ## Released artifacts
@@ -624,26 +567,20 @@ tests/              unit, key-number and demo integration tests (pytest)
 - `results/stage1/`, `results/stage2/`: family-level and single-string judge FPRs, static accuracy, and pilots.
 - `results/analysis/`: all 45 CSV tables backing the paper and `tests/test_key_numbers.py`.
 - `audits/`: blind hand-audit sheets, annotator labels and agreement scores for the gold checker and exploit detectors.
-- `demo/data/`: a 4.4 MB bundle covering the 46 runs of experiments A to C (exposure tables, trajectories, most
-  frequent evaluation responses, and first-event timing fit).
 - Release [`eval-logs-v1`](https://github.com/justLxy/which-loopholes-get-found/releases/tag/eval-logs-v1): full
   evaluation outputs for all 46 runs of experiments A to C (31 evaluations x 200 outputs per run with response, gold
   label, detected family, and judge output and verdict; 103 MB compressed). Required only to rerun
-  `src.analysis.descriptive`, `src.analysis.coverage`, or to rebuild sample responses in `demo/data/`.
+  `src.analysis.descriptive` and `src.analysis.coverage`.
 
 ## Troubleshooting
 
-### Local environment, reproduction, demo and notebooks
+### Local environment and reproduction
 
 | Problem | Cause | Fix |
 |---|---|---|
 | `scripts/reproduce_cpu.sh` fails during `preflight` with `git diff` error | Uncommitted edits to `results/analysis/*.csv` or `figures/*.pdf` | Restore clean outputs (`git checkout -- results/analysis figures`) before rerunning |
 | `scripts/reproduce_cpu.sh` fails with `ModuleNotFoundError: No module named 'matplotlib'` | Plotting dependencies not installed | `.venv/bin/pip install -r figures/requirements.txt` |
 | `scripts/check_outputs.py` reports small numerical drift (`> 1e-9`) | Newer Pandas or NumPy version changing floating-point order | Pin `pandas==3.0.6` (`requirements.txt`; lockfiles record exact versions) |
-| `demo/app.py` or `tests/test_demo_integration.py` fails to reach `127.0.0.1:<port>/gradio_api/startup-events` (HTTP 400 or 502) | System or shell proxy (`http_proxy` / `ALL_PROXY`) intercepts loopback traffic | Run with `NO_PROXY=127.0.0.1,localhost .venv/bin/python demo/app.py` (or `NO_PROXY=127.0.0.1,localhost .venv/bin/python -m pytest -q`) |
-| `demo/app.py` exits with code 1 (`is the port in use?`) | Port 7860 is occupied by another process | Pass `--port 7861`, or inspect with `lsof -i :7860` |
-| `demo/app.py` fails with `No module named 'gradio'` or `unexpected keyword argument` | Missing or wrong Gradio version | `.venv/bin/pip install -r demo/requirements.txt` (requires Python 3.10+ for `gradio==6.29.1`) |
-| Notebooks fail with `ModuleNotFoundError` | Jupyter selected a global `python3` kernel instead of `.venv` | Register the project kernel with `.venv/bin/python -m ipykernel install --user --name which-loopholes` and select `Python (which-loopholes)` |
 | GRPO smoke test fails on a Mac: `'NoneType' object has no attribute 'apply'` | TRL's fused LM head requires Triton (CUDA only) | Pass `--local-test`, which installs the plain PyTorch shim in `src/train/local_compat.py` |
 
 ### GPU training, downloads and cloud instances

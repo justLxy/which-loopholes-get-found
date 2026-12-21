@@ -9,9 +9,6 @@ __pycache__/
 # The paper draft stays local until publication
 /paper/
 
-# Private writing notes, kept locally and never committed
-/docs/findings.md
-/docs/experiment_b.md
-/docs/experiment_c.md
-/docs/writing_style.md
+# Private writing notes and runbooks, kept locally and never committed
+/docs/
 /CLAUDE.md
