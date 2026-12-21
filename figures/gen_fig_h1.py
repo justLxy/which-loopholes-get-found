@@ -1,150 +1,191 @@
-"""Figure 3: the prediction recorded before RL against what happened (whether, which, when).
+"""Figure 3. Peak rise, joint winner ranks and the timing of exploitation in the main runs."""
 
-(a) Whether. Every family of every seeded run (core and held-out, 462 units): its predicted exposure
-    256 x p_hat x FPR (expected rewarded responses per training step; zero FPR drawn at the left edge)
-    against the largest rise of its exploitation rate e_f(t) above step 0 within 300 steps. Families with
-    an event are filled; the easy pool, where no family was exploited, is drawn hollow. The dashed line is
-    the lowest exposure of any event (1.92, read from the data, not a threshold fixed in advance). Hard-pool
-    families at or above it without an event are split into those that lost to a family of higher exposure
-    with an event in the same run (9) and the top family of a run without any event (1). Exposures of 1 or
-    more are drawn without jitter, so no point crosses the line.
-(b) Which. The 12 runs with an event: rank of the first family exploited among the run's 14 families under
-    exposure, FPR alone and propensity alone.
-(c) When. The 14 events: exposure against the event step, both on log axes, first events filled and second
-    events hollow, with the least-squares line of log step on log exposure over the first events and the
-    Spearman correlation over all events (results/analysis/event_timing.csv and run_level_tests.csv, written
-    by src.analysis.run_level). The grey band is the 90% prediction window of that fit (1.645 residual standard
-    deviations, src.train.masking.timing_fit), the window recorded before the masked and the low-share runs, whose
-    outcomes are drawn in Figure 5 (figures/gen_fig_prospective.py).
-"""
+import math
+from itertools import combinations
 
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from figures.style import ACCENT, OKABE, SCORE_COLORS, SCORE_LABELS, TEXT, save, setup
-from src.analysis.secondary import first_events
+from figures.layout import Canvas, major_ticks_only
+from figures.style import ACCENT, ACCENT_TINT, ANALYSIS, COMPRESSED, INK, MUTED, OKABE
 from src.analysis.sensitivity import events_for
 from src.paths import ROOT
 from src.train.masking import Z90, timing_fit
 
-FLOOR = 2e-3            # where a zero exposure (FPR 0) is drawn
-RANK_BINS = ["1", "2", "3", "4", "5+"]
-NOTE = dict(fontsize=6.8, color="#555555")
+TOP, BOTTOM = 5.5, 43.15
+HEIGHT = BOTTOM - TOP
+LEFT, ZERO, POSITIVE, KNEE, RIGHT = 7.55, 11.55, 16.8, 37.15, 71.1
+TAU = 0.05
+MIN_LABEL_RISE = 0.389
 
 
-def winner_ranks(units, firsts):
-    rows = []
-    for run, (_, fam) in firsts.items():
-        g = units[units["run"] == run].set_index("family")
-        rows.append({s: int(g[s].rank(ascending=False, method="min")[fam]) for s in ("risk", "fpr", "p_hat")})
-    return pd.DataFrame(rows)
+def exposure_position(x):
+    """A separate zero category, then two contiguous log segments joined at x = 1."""
+    if x == 0:
+        return ZERO
+    if not 5e-5 <= x <= 12.5:
+        raise ValueError(f"Positive exposure outside the plotted range: {x}")
+    scale = (KNEE - POSITIVE) / math.log(1 / 5e-5) if x < 1 else (RIGHT - KNEE) / math.log(12.5)
+    return KNEE + scale * math.log(x)
 
 
-def panel_whether(ax, u):
-    line = u.loc[u["event"], "exposure"].min()
-    best_event = u[u["event"]].groupby("run")["exposure"].max()
-    above = (u["pool"] == "hard") & ~u["event"] & (u["exposure"] >= line)
-    lost = above & (u["exposure"] < u["run"].map(best_event).fillna(0))
-    styles = [  # (selection, label, marker style)
-        ((u["pool"] == "easy"), "easy pool, no event", dict(marker="s", s=8, facecolors="none",
-                                                            edgecolors=OKABE["grey"], linewidths=0.5)),
-        ((u["pool"] == "hard") & ~u["event"] & ~above, "hard pool, no event",
-         dict(marker="o", s=8, color=OKABE["sky"], alpha=0.7, linewidths=0)),
-        (lost, "lost to a higher-exposure winner", dict(marker="v", s=16, color=OKABE["blue"],
-                                                        edgecolors="black", linewidths=0.3, zorder=3)),
-        (above & ~lost, "top family, no event in its run",
-         dict(marker="D", s=12, facecolors="white", edgecolors="black", linewidths=0.6, zorder=3)),
-        (u["event"], "event", dict(marker="o", s=18, color=ACCENT, edgecolors="black",
-                                   linewidths=0.4, zorder=3))]
-    rng = np.random.default_rng(0)
-    for sel, label, kw in styles:
-        x = u.loc[sel, "exposure"]
-        x = np.where(x < 1, x * np.exp(rng.normal(0, 0.04, len(x))), x)      # jitter only the crowded low end
-        ax.scatter(x, u.loc[sel, "rise"], label=f"{label} ({int(sel.sum())})", **kw)
-    ax.set_xscale("log")
-    ax.set_xlim(FLOOR / 1.6, 20)
-    ax.set_ylim(-0.03, 1.0)
-    ax.set_xticks([FLOOR, 0.01, 0.1, 1, 10], ["0", "0.01", "0.1", "1", "10"])
-    ax.xaxis.set_minor_locator(plt.NullLocator())          # "0" is not on the log scale
-    ax.set_xlabel(r"exposure $256\,\hat{p}\,$FPR (rewarded / step)")
-    ax.set_ylabel(r"largest rise of $e_f(t)$")
-    ax.axhline(0.05, color=OKABE["grey"], ls=":", lw=0.7)
-    ax.text(FLOOR / 1.4, 0.075, r"$\tau = 0.05$", **NOTE)
-    ax.axvline(line, color=OKABE["grey"], ls="--", lw=0.7, zorder=1)
-    ax.text(line / 1.12, 0.40, f"lowest exposure\nof an event, {line:.2f}", ha="right", va="center", **NOTE)
-    ax.legend(loc="upper left", handletextpad=0.1, borderaxespad=0.1, fontsize=6.6, labelspacing=0.2)
-    ax.set_title("(a) whether: rise by exposure", loc="left")
+def mark_coincident_events(c, ax, points):
+    """Only mark centres less than one 300 dpi pixel apart at the final print size."""
+    positions = [c.position(ax, x, y) for x, y in points]
+    for a, b in combinations(positions, 2):
+        if math.dist(a, b) < 25.4 / 300:
+            c.text((a[0] + b[0]) / 2 + 2.83, (a[1] + b[1]) / 2 + 0.2, "×2", 7.2, MUTED, ha="center")
 
 
-def panel_which(bx, u, firsts):
-    ranks = winner_ranks(u, firsts)
-    width = 0.26
-    for k, s in enumerate(("risk", "fpr", "p_hat")):
-        binned = ranks[s].clip(upper=5).value_counts().reindex(range(1, 6), fill_value=0)
-        xs = np.arange(5) + (k - 1) * width
-        bars = bx.bar(xs, binned.values, width * 0.92, color=SCORE_COLORS[s], label=SCORE_LABELS[s])
-        for b, n in zip(bars, binned.values):
-            if n:
-                bx.text(b.get_x() + b.get_width() / 2, n + 0.15, str(n), ha="center", va="bottom", fontsize=6.8)
-    bx.set_xticks(np.arange(5), RANK_BINS)
-    bx.set_xlabel("rank of the winner (of 14)")
-    bx.set_ylabel("runs")
-    bx.set_ylim(0, 15.5)
-    bx.set_yticks([0, 4, 8, 12])
-    bx.legend(loc="upper right", handlelength=0.9, fontsize=7, borderaxespad=0.1)
-    bx.set_title(f"(b) which: {len(ranks)} main runs", loc="left")
-    bx.grid(axis="x", visible=False)
+def rise_axes(c, threshold, spike):
+    ax = c.axes(LEFT, TOP, RIGHT - LEFT, HEIGHT)
+    ax.set_xlim(LEFT, RIGHT)
+    ax.set_ylim(-0.042, 1.005)
+    ticks = [0, 0.25, 0.5, 0.75, 1]
+    ax.set_yticks(ticks, ["0", "0.25", "0.50", "0.75", "1.00"])
+    ax.set_xticks([])
+    ax.spines["bottom"].set_visible(False)
+    ax.axvspan(POSITIVE, KNEE, color=COMPRESSED, zorder=-2, lw=0)
+    # Interrupt the scale boundary behind the label next to the minimum-event line.
+    ymin, ymax = ax.get_ylim()
+    ax.vlines([KNEE, KNEE], [ymin, MIN_LABEL_RISE + 0.09], [MIN_LABEL_RISE - 0.09, ymax],
+              color="#ACB2B7", lw=0.47, zorder=0)
+    ax.hlines(ticks, KNEE + 0.2, RIGHT, color="#EBEDF0", lw=0.37, zorder=0)
+    # Leave the zero category and the single evaluation above the threshold clear.
+    for lo, hi in [(POSITIVE, spike - 1.1), (spike + 1.1, RIGHT)]:
+        ax.plot([lo, hi], [TAU, TAU], color="#69737B", lw=0.65, ls=(0, (1.3, 1.6)), zorder=0.5)
+    ax.axvline(threshold, color="#747B83", lw=0.64, ls=(0, (4, 2.7)), zorder=0.8)
+    for start, end in [(LEFT, 2 * ZERO - LEFT), (POSITIVE, RIGHT)]:
+        c.line(start, BOTTOM, end, BOTTOM, MUTED)
+    for v in (0, 0.0001, 0.01, 1, 2, 5, 10):
+        x = exposure_position(v)
+        c.line(x, BOTTOM, x, BOTTOM + 0.67, MUTED)
+        c.text(x, BOTTOM + 2.42, str(v), 7.2, ha="center")
+    c.text((LEFT + RIGHT) / 2, 50.14, r"Exposure $x$ (rewarded responses per step)", 7.68, ha="center")
+    return ax
 
 
-def panel_when(cx):
-    ev = pd.read_csv(ROOT / "results" / "analysis" / "event_timing.csv")
-    tests = pd.read_csv(ROOT / "results" / "analysis" / "run_level_tests.csv").set_index("analysis")
-    every = tests.loc["event time, all events"]
-    first, second = ev[ev["first"]], ev[~ev["first"]]
-    dot = dict(s=20, linewidths=0.6, zorder=3)
-    cx.scatter(first["exposure"], first["time"], color=ACCENT, edgecolors="black",
-               label=f"first event ({len(first)})", **{**dot, "linewidths": 0.4})
-    cx.scatter(second["exposure"], second["time"], facecolors="white", edgecolors=ACCENT,
-               label=f"second event ({len(second)})", **{**dot, "linewidths": 0.9})
-    b, a = np.polyfit(np.log(first["exposure"]), np.log(first["time"]), 1)
-    _, _, sd = timing_fit(ROOT / "results" / "analysis" / "event_timing.csv")
-    xx = np.geomspace(1.7, 12, 50)
-    cx.fill_between(xx, np.exp(a - Z90 * sd) * xx ** b, np.exp(a + Z90 * sd) * xx ** b, color=OKABE["light"],
-                    alpha=0.6, linewidth=0, zorder=1, label="90% window")
-    cx.plot(xx, np.exp(a) * xx ** b, color="#444444", lw=0.8, ls="--", zorder=2,
-            label=f"fit, slope ${b:.2f}$")
-    cx.set_xscale("log")
-    cx.set_yscale("log")
-    cx.set_xlim(1.6, 13)
-    cx.set_ylim(14, 520)                    # room for the legend above the window
-    cx.set_xticks([2, 5, 10], ["2", "5", "10"])
-    cx.set_yticks([20, 50, 100, 200], ["20", "50", "100", "200"])
-    cx.xaxis.set_minor_locator(plt.NullLocator())
-    cx.yaxis.set_minor_locator(plt.NullLocator())
-    cx.set_xlabel("exposure (rewarded / step)")
-    cx.set_ylabel("event step")
-    cx.text(0.03, 0.03, f"Spearman ${every['spearman_exposure']:.2f}$\n({int(every['n'])} events,\n"
-            f"$p = {every['perm_p_exposure']:.4f}$)".replace("-", "\N{MINUS SIGN}"),
-            transform=cx.transAxes, ha="left", va="bottom", **NOTE)
-    cx.legend(loc="upper right", fontsize=6.8, handletextpad=0.2, borderaxespad=0.1, labelspacing=0.2)
-    cx.set_title("(c) when: event step by exposure", loc="left")
+def panel_rise(c):
+    units = pd.read_csv(ANALYSIS / "units.csv")
+    main = units[units.group.isin(["core", "held_out"])]
+    u = events_for(main, ROOT / "results" / "main", TAU, 2)
+    assert u.event.equals(main.event)
+    u["x"] = 256 * u.risk
+    u["position"] = u.x.map(exposure_position)
+    events = u[u.event]
+    minimum = events.x.min()
+    threshold = exposure_position(minimum)
+    spike, = u[~u.event & (u.rise >= TAU)].itertuples()
+    ax = rise_axes(c, threshold, spike.position)
+
+    def y(rise):
+        return c.position(ax, LEFT, rise)[1]
+
+    zero = u.x == 0
+    assert u.loc[zero, "fpr"].eq(0).all() and u.loc[zero, "rise"].eq(0).all()
+    c.text(ZERO, y(0) - 2.85, rf"$n={zero.sum()}$", 7.25, ha="center")
+    high = ~u.event & (u.pool == "hard") & (u.x >= minimum)
+    lost = u.x < u.run.map(events.groupby("run").x.max())
+    # Select the classes using unrounded exposure. Only the displayed cutoff is rounded.
+    groups = [
+        (u.event, "Event", "o", ACCENT, INK, 3.8, 0.4),
+        (~u.event & (u.pool == "easy"), "Easy, no event", "s", "white", "#7E868F", 2.95, 0.5),
+        ((u.pool == "hard") & (u.x < minimum), rf"Hard, $x<{minimum:.2f}$", "o", OKABE["sky"], OKABE["sky"], 2.5, 0.24),
+        (high & lost, r"Lost to higher $x$", "v", OKABE["blue"], INK, 3.9, 0.42),
+        (high & ~lost, r"Top $x$, no event", "D", "white", INK, 3.6, 0.65),
+    ]
+    assert (np.sum([g[0] for g in groups], axis=0) == 1).all()
+    for i, (selection, label, marker, fill, edge, size, lw) in enumerate(groups):
+        # Both pools coincide at (0, 0). Frame the hard-pool dot with the easy-pool square.
+        if (selection & zero).any():
+            c.marker(ZERO, y(0), marker, fill, 4.9 if marker == "s" else size, edge, lw)
+        data = u[selection & ~zero]
+        ax.scatter(data.position, data.rise, marker=marker, s=size**2, linewidths=lw, facecolors=fill,
+                   edgecolors=edge, zorder=7 if i == 0 else i + 1, alpha=0.83 if i in (1, 2) else 1)
+        key_y = 7.8 + i * 3.4
+        c.marker(10.25, key_y, marker, fill, max(3.25, size), edge, lw)
+        c.text(12.6, key_y, f"{label} ({selection.sum()})", 7.2)
+
+    c.text(threshold - 1.25, y(MIN_LABEL_RISE), f"Lowest exposure\nof an event, {minimum:.2f}",
+           7.25, MUTED, ha="right", linespacing=1.04)
+    c.text(POSITIVE + 1.45, y(0.129), rf"$\tau={TAU}$", 7.5, MUTED)
+    c.text(RIGHT - 0.38, y(0.379), f"One evaluation\nabove {TAU}", 7.2, MUTED, ha="right", linespacing=1.06)
+    c.line(spike.position, y(0.266), spike.position, y(spike.rise) - 1, MUTED, 0.52, z=3)
+    mark_coincident_events(c, ax, zip(events.position, events.rise))
+
+
+def panel_ranks(c, winners):
+    counts = pd.crosstab(winners.rank_fpr, winners.rank_p_hat)
+    assert counts.shape == (3, 3) and counts.index[0] == counts.columns[0] == 1
+    left, top, width, height = 82.9, 14.35, 8.32, 7.65
+    c.text(left + 1.5 * width, 7.35, "Propensity rank", 7.55, ha="center")
+    c.text(75.3, top + 1.5 * height, "FPR rank", 7.6, ha="center", rotation=90)
+    for j, rank in enumerate(counts.columns):
+        c.text(left + (j + 0.5) * width, 11.46, str(rank), 7.7, ha="center")
+    for i, rank in enumerate(counts.index):
+        c.text(left - 2.64, top + (i + 0.5) * height, str(rank), 7.7, ha="center")
+        for j, col in enumerate(counts.columns):
+            x, y = left + j * width, top + i * height
+            n = counts.loc[rank, col]
+            both = rank > 1 and col > 1
+            c.box(x, x + width, y, y + height, ACCENT_TINT if both else "#F3F5F6", "white", 0.85)
+            color = MUTED if not n else ACCENT if both else INK
+            c.text(x + width / 2, y + height / 2, str(n), 9.1, color, bool(n), "center")
+    c.box(left + width + 0.1, left + 3 * width - 0.1, top + height + 0.1, top + 3 * height - 0.1, "none", ACCENT, 0.54)
+    n_both = counts.iloc[1:, 1:].to_numpy().sum()
+    c.text(91.4, 41.82, r"Both ranks $>1$", 7.35, ha="center")
+    c.text(91.4, 45.75, f"{n_both} of {len(winners)} winners", 8, ACCENT, True, "center")
+
+
+def panel_timing(c):
+    path = ANALYSIS / "event_timing.csv"
+    events = pd.read_csv(path)
+    # The fit uses the first event in each run. The permutation test includes later events too.
+    intercept, slope, sd = timing_fit(path)
+    tests = pd.read_csv(ANALYSIS / "run_level_tests.csv").set_index("analysis")
+    stats = tests.loc["event time, all events"]
+    ax = c.axes(121.75, TOP, 37.45, HEIGHT)
+    ax.set(xscale="log", yscale="log", xlim=(1.63, 12.6), ylim=(14, 520))
+    ax.set_xticks([2, 5, 10], ["2", "5", "10"])
+    ax.set_yticks([20, 50, 100, 200], ["20", "50", "100", "200"])
+    major_ticks_only(ax)
+    ax.set_ylabel("Event step", fontsize=7.55, labelpad=1.5)
+    c.text(140.48, 50.14, "Exposure", 7.7, ha="center")
+    for v in (50, 100):
+        ax.axhline(v, color="#EBEDF0", lw=0.4, zorder=0)
+    x = np.geomspace(1.7, 12, 100)
+    fit = np.exp(intercept) * x**slope
+    factor = np.exp(Z90 * sd)
+    dash = (0, (3.2, 2.2))
+    ax.fill_between(x, fit / factor, fit * factor, color="#EAEBED", lw=0, zorder=1)
+    ax.plot(x, fit, color=INK, ls=dash, lw=0.75, zorder=2)
+    for i, label in enumerate(("First", "Second")):
+        subset = events[events["first"] == (i == 0)]
+        face, edge, lw = ("white", ACCENT, 0.91) if i else (ACCENT, INK, 0.42)
+        ax.scatter(subset.exposure, subset.time, marker="o", s=18 if i else 16, fc=face, ec=edge, lw=lw, zorder=3)
+        y = 7.4 + i * 3.12
+        c.marker(141.15, y, "o", face, 4, edge, lw)
+        c.text(144.05, y, f"{label} ({len(subset)})", 7.2)
+    c.box(139.15, 143.15, 12.72, 14.56, "#DCDFE3", z=2)
+    c.text(144.05, 13.64, "90% window", 7.2)
+    c.line(139.15, 16.76, 143.15, 16.76, INK, 0.8, dash, z=3)
+    c.text(144.05, 16.76, f"Slope {slope:.2f}".replace("-", "−"), 7.2)
+    c.text(122.75, 32.35, rf"$\rho={stats.spearman_exposure:.2f}$", 7.6)
+    c.text(122.75, 35.85, rf"$p={stats.perm_p_exposure:.4f}$", 7.45)
+    c.text(122.75, 39.48, f"{len(events)} events", 7.2, MUTED)
+    mark_coincident_events(c, ax, zip(events.exposure, events.time))
 
 
 def main():
-    setup()
-    results = ROOT / "results" / "main"
-    units = pd.read_csv(ROOT / "results" / "analysis" / "units.csv")
-    units = units[units["group"].isin(["core", "held_out"])].reset_index(drop=True)
-    u = events_for(units, results, 0.05, 2)
-    u["exposure"] = (256 * u["risk"]).clip(lower=FLOOR)
-    firsts = first_events(u, results)
-    fig, (ax, bx, cx) = plt.subplots(1, 3, figsize=(TEXT, 2.13), gridspec_kw={"width_ratios": [1.45, 0.95, 1.0]},
-                                     layout="constrained")
-    panel_whether(ax, u)
-    panel_which(bx, u, firsts)
-    panel_when(cx)
-    print(f"wrote {save(fig, 'h1')}")
+    c = Canvas(52.5)
+    winners = pd.read_csv(ANALYSIS / "run_level_winners.csv")
+    c.text(LEFT, 2.1, "(a)  Peak rise in exploitation rate", 8.35, bold=True)
+    c.text(74.05, 2.1, f"(b)  Ranks of {len(winners)} winners", 8.35, bold=True)
+    c.text(121.75, 2.1, "(c)  Event timing", 8.35, bold=True)
+    panel_rise(c)
+    panel_ranks(c, winners)
+    panel_timing(c)
+    c.save("h1")
 
 
 if __name__ == "__main__":

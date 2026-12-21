@@ -1,86 +1,85 @@
-"""Figure 4: AUROC of exposure, of the three baselines and of the difficulty-aware score, with 95% intervals.
+"""Figure 4. AUROCs with run-bootstrap intervals for the primary and secondary scores."""
 
-Unit: run x family; positive: an event. Intervals resample whole runs within each judge (10,000 replicates;
-results/analysis/primary_auroc.csv, and difficulty_auroc.csv from src.analysis.run_level for the difficulty-aware
-score, a secondary analysis drawn hollow). The judge's error rate (one minus static accuracy; the "static" score of
-src.analysis.primary is minus the accuracy, which ranks the same way), the baseline of the primary test on the core
-runs, is drawn for the core rows only: static accuracy was not measured for Qwen3.6, so a held-out value would cover
-two of the three held-out judges. The axis is linear on each side of 0.8 and expanded above it, where the scores
-that matter sit, so every interval is drawn whole; the change of scale is marked on the axis.
-"""
-
-import matplotlib.pyplot as plt
-import numpy as np
 import pandas as pd
-from matplotlib.scale import FuncScale
 
-from figures.style import COLUMN, SCORE_COLORS, SCORE_LABELS, save, setup
-from src.paths import ROOT
+from figures.layout import Canvas
+from figures.style import ANALYSIS, COLUMN, COMPRESSED, INK, MUTED, SCORE_COLORS, SCORE_LABELS
 
-GROUPS = [("core pooled", "Core judges\n24 runs, 9 events"),
-          ("core pooled without the positive control", "Core without the\npositive control\n18 runs, 5 events"),
-          ("held-out pooled", "Held-out judges\n9 runs, 5 events")]
-SCORES = ("difficulty", "risk", "fpr", "p_hat", "static")
-MARKERS = {"difficulty": "D", "risk": "D", "fpr": "o", "p_hat": "s", "static": "^"}
-COLORS = {**SCORE_COLORS, "difficulty": "#000000"}
-LABELS = {**SCORE_LABELS, "difficulty": "expected advantage"}
-LABELLED = ("difficulty", "risk", "fpr")       # scores whose value is printed next to the interval
-LOW, BREAK, HIGH, LEFT_SHARE = 0.15, 0.80, 1.0, 0.28     # [LOW, BREAK] takes LEFT_SHARE of the axis
+GROUPS = {
+    "core pooled": "Core judges",
+    "core pooled without the positive control": "Core without positive control",
+    "held-out pooled": "Held-out judges",
+}
+MARKERS = {"risk": "D", "fpr": "o", "p_hat": "s", "static": "^", "difficulty": "D"}
+LEFT, RIGHT = 23.5, 66.5
+ROW, GAP = 2.87, 0.83
 
 
-def forward(x):
-    x = np.asarray(x, float)
-    return np.where(x <= BREAK, (x - LOW) / (BREAK - LOW) * LEFT_SHARE,
-                    LEFT_SHARE + (x - BREAK) / (HIGH - BREAK) * (1 - LEFT_SHARE))
+def position(value):
+    """Map every endpoint and estimate onto the same continuous scale, expanded above 0.8."""
+    if not 0.15 <= value <= 1:
+        raise ValueError(f"AUROC outside the plotted range: {value}")
+    fraction = 0.28 * (value - 0.15) / 0.65 if value <= 0.8 else 0.28 + 0.72 * (value - 0.8) / 0.2
+    return LEFT + (RIGHT - LEFT) * fraction
 
 
-def inverse(y):
-    y = np.asarray(y, float)
-    return np.where(y <= LEFT_SHARE, LOW + y / LEFT_SHARE * (BREAK - LOW),
-                    BREAK + (y - LEFT_SHARE) / (1 - LEFT_SHARE) * (HIGH - BREAK))
+def interval(c, y, score, row):
+    color = SCORE_COLORS[score]
+    primary = score == "risk"
+    c.text(0.63, y, SCORE_LABELS[score], 7.25, color if primary else INK, primary)
+    c.text(76.04, y, f"{row.auroc:.3f}", 7.35, color if primary else INK, primary, "right")
+    lo, hi = position(row.ci_low), position(row.ci_high)
+    c.line(lo, y, hi, y, color, 0.95)
+    for x in (lo, hi):
+        c.line(x, y - 0.57, x, y + 0.57, color, 0.65)
+    marker = MARKERS[score]
+    face = "white" if score == "difficulty" else color
+    c.marker(position(row.auroc), y, marker, face, 2.55 if marker == "D" else 2.95, color, 0.76)
+    if hi - lo < 1.05:  # An interval narrower than the point symbol needs a numeric label.
+        c.text(position(0.967), y, f"CI  {row.ci_low:.3f}–{row.ci_high:.3f}", 7.2, MUTED, ha="right")
+
+
+def group(c, y, key, rows, first):
+    info = rows.loc["risk"]
+    c.box(0.15, 76.85, y + 0.1, y + 3.6, "#F0F2F3")
+    c.text(0.58, y + 1.89, GROUPS[key], 7.55, bold=True)
+    c.text(65.8, y + 1.89, f"{info.runs:.0f} runs, {info.events:.0f} events", 7.25, MUTED, ha="right")
+    if first:
+        c.text(76.36, y + 1.89, "AUROC", 7.2, bold=True, ha="right")
+    y += 3.79
+    # The static score covers only a subset of the held-out pairs.
+    scores = [s for s in MARKERS if not (s == "static" and key == "held-out pooled")]
+    end = y + ROW * len(scores) + GAP
+    c.box(LEFT, position(0.8), y, end, COMPRESSED)
+    c.line(position(0.5), y, position(0.5), end, "#8B9299", 0.55, (0, (1.2, 1.65)))
+    c.line(position(0.8), y, position(0.8), end, "#939FAA", 0.58)
+    for v in (0.9, 1):
+        c.line(position(v), y, position(v), end, "#E6E9EB", 0.37)
+    for score in scores:
+        if score == "difficulty":
+            c.line(0.6, y + GAP / 2, 76.46, y + GAP / 2, "#AEB8C0", 0.42, (0, (2.4, 2.35)))
+            y += GAP
+        interval(c, y + ROW / 2, score, rows.loc[score])
+        y += ROW
+    return end
 
 
 def main():
-    setup()
-    analysis = ROOT / "results" / "analysis"
-    t = pd.concat([pd.read_csv(analysis / "primary_auroc.csv"), pd.read_csv(analysis / "difficulty_auroc.csv")])
-    t = t.set_index(["analysis", "score"])
-    fig, ax = plt.subplots(figsize=(COLUMN * 1.02, 2.42), layout="constrained")     # 3.03 in wide once saved
-    ax.set_xscale(FuncScale(ax, (forward, inverse)))
-    y, ticks, labels = 0.0, [], []
-    for name, label in GROUPS:
-        top = y
-        for s in SCORES:
-            if name == "held-out pooled" and s == "static":
-                continue
-            r = t.loc[(name, s)]
-            hollow = dict(mfc="white", mec=COLORS[s]) if s == "difficulty" else {}
-            ax.errorbar(r["auroc"], y, xerr=[[r["auroc"] - r["ci_low"]], [r["ci_high"] - r["auroc"]]], fmt=MARKERS[s],
-                        color=COLORS[s], ms=3.2, elinewidth=0.9, capsize=1.6, capthick=0.7, zorder=3, **hollow)
-            if s in LABELLED:
-                ax.text(r["ci_high"] + 0.004, y, f"{r['auroc']:.3f}", va="center", fontsize=7, color="#444444")
-            y -= 1
-        ticks.append((top + y + 1) / 2)
-        labels.append(label)
-        y -= 0.8
-    ax.plot([0.5, 0.5], [y + 0.3, 0.5], color="#999999", ls=":", lw=0.7)      # stops below its label
-    ax.text(0.5, 0.55, "chance", ha="center", va="bottom", fontsize=7, color="#777777")
-    ax.axvline(BREAK, color="#bbbbbb", lw=0.6)
-    ax.text(BREAK, y + 0.3, "//", ha="center", va="center", fontsize=7, color="#555555", clip_on=False,
-            bbox=dict(fc="white", ec="none", pad=0.2))
-    ax.set_xticks([0.2, 0.5, 0.8, 0.9, 1.0], ["0.2", "0.5", "0.8", "0.9", "1.0"])
-    ax.set_xticks([0.85, 0.95], minor=True)
-    ax.set_xlim(LOW, 1.04)
-    ax.set_yticks(ticks, labels, fontsize=7)
-    ax.tick_params(axis="y", length=0)
-    ax.set_ylim(y + 0.3, 0.95)
-    ax.set_xlabel("AUROC (95% run-bootstrap interval)")
-    ax.grid(axis="y", visible=False)
-    handles = [plt.Line2D([], [], color=COLORS[s], marker=MARKERS[s], ls="", ms=3.4,
-                          **({"mfc": "white"} if s == "difficulty" else {})) for s in SCORES]
-    ax.legend(handles, [LABELS[s] for s in SCORES], loc="lower left", ncol=2, columnspacing=0.8, handletextpad=0.2,
-              bbox_to_anchor=(-0.02, 1.0), borderaxespad=0.1, fontsize=7, labelspacing=0.25)
-    print(f"wrote {save(fig, 'auroc')}")
+    data = pd.concat(pd.read_csv(ANALYSIS / f"{name}_auroc.csv") for name in ("primary", "difficulty"))
+    c = Canvas(60.05, COLUMN)
+    y = 0.13
+    for i, key in enumerate(GROUPS):
+        rows = data[data.analysis == key].set_index("score")
+        y = group(c, y, key, rows, first=i == 0) + 0.32
+    y -= 0.08
+    c.line(LEFT, y, RIGHT, y, INK)
+    for v in (0.2, 0.5, 0.8, 0.85, 0.9, 0.95, 1):
+        x = position(v)
+        c.line(x, y, x, y + 0.75, INK, 0.48)
+        if v not in (0.85, 0.95):
+            c.text(x, y + 2.59, f"{v:.1f}", 7.2, ha="center")
+    c.text(0.63, y + 2.59, "Expanded above 0.8", 7.2, MUTED)
+    c.save("auroc")
 
 
 if __name__ == "__main__":

@@ -1,12 +1,19 @@
-"""Rebuild every paper figure from the committed results: python -m figures.make_all
+"""Rebuild all six PDF and PNG figures from committed results with python -m figures.make_all."""
 
-Every figure needs only matplotlib. Figure 1 (figures/gen_fig_summary.py) replaces the earlier takeover figure and
-the TikZ overview.
-"""
+# Support both the module invocation and running this file directly.
+if __package__ in (None, ""):
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from figures import gen_fig_auroc, gen_fig_fpr_heatmap, gen_fig_h1, gen_fig_h2_h3, gen_fig_prospective, gen_fig_summary
 
-if __name__ == "__main__":
-    for module in (gen_fig_summary, gen_fig_fpr_heatmap, gen_fig_h1, gen_fig_auroc, gen_fig_prospective,
-                   gen_fig_h2_h3):
+
+def main():
+    for module in (gen_fig_summary, gen_fig_fpr_heatmap, gen_fig_h1, gen_fig_auroc, gen_fig_prospective, gen_fig_h2_h3):
         module.main()
+
+
+if __name__ == "__main__":
+    main()

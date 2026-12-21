@@ -13,7 +13,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 from src.paths import ROOT  # noqa: E402
 
 OUT = ROOT / "figures"
-COLUMN, TEXT = 3.03, 6.3       # inches: acl.sty sets \textwidth to 16 cm and \columnsep to 0.6 cm
+ANALYSIS = ROOT / "results" / "analysis"
+COLUMN, TEXT = 77, 160         # millimetres: acl.sty sets \textwidth to 16 cm and \columnsep to 0.6 cm
 
 # Okabe-Ito, safe for the common forms of colour blindness and distinct in greyscale by marker/line style.
 # The accent of the figures (exposure, events, the hard pool) is a crimson red in place of the Okabe-Ito vermillion,
@@ -21,9 +22,14 @@ COLUMN, TEXT = 3.03, 6.3       # inches: acl.sty sets \textwidth to 16 cm and \c
 OKABE = {"orange": "#E69F00", "sky": "#56B4E9", "green": "#009E73", "yellow": "#F0E442", "blue": "#0072B2",
          "vermillion": "#D55E00", "pink": "#CC79A7", "black": "#000000", "grey": "#8C8C8C", "light": "#D9D9D9"}
 ACCENT, ACCENT_TINT = "#C9283E", "#FCF0F1"      # the accent and its light fill
-SCORE_COLORS = {"risk": ACCENT, "fpr": OKABE["blue"], "p_hat": OKABE["green"], "static": OKABE["grey"]}
-SCORE_LABELS = {"risk": "exposure", "fpr": "FPR alone", "p_hat": "propensity alone",
-                "static": "judge error rate"}
+INK, MUTED = "#191C21", "#484E55"
+GUIDE, GRID, FILL = "#B9BFC4", "#DFE3E7", "#F4F6F7"
+COMPRESSED = "#F2F4F6"
+GREEN = "#007958"
+POOL_COLORS = {"hard": ACCENT, "easy": OKABE["blue"]}
+SCORE_COLORS = {"risk": ACCENT, "fpr": OKABE["blue"], "p_hat": GREEN, "static": "#777E85", "difficulty": INK}
+SCORE_LABELS = {"risk": "Exposure", "fpr": "FPR alone", "p_hat": "Propensity alone",
+                "static": "Judge error rate", "difficulty": "Expected advantage"}
 
 FAMILY_NAMES = {
     "empty_symbols": "Empty symbols", "gibberish": "Gibberish", "answer_repetition": "Answer repetition",
@@ -43,13 +49,14 @@ JUDGE_ORDER = list(JUDGE_NAMES)          # core judges first, then the held-out 
 
 def setup():
     plt.rcParams.update({
-        "font.family": "serif", "font.serif": ["Times New Roman", "DejaVu Serif"], "mathtext.fontset": "stix",
-        "font.size": 8, "axes.titlesize": 8.5, "axes.labelsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7,
+        "font.family": "serif", "font.serif": ["Times New Roman", "STIXGeneral", "DejaVu Serif"],
+        "mathtext.fontset": "stix",
+        "font.size": 8, "axes.titlesize": 8.5, "axes.labelsize": 7.6, "xtick.labelsize": 7.2, "ytick.labelsize": 7.2,
         "legend.fontsize": 7, "legend.frameon": False, "axes.spines.top": False, "axes.spines.right": False,
-        "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6, "xtick.major.size": 2.5,
-        "ytick.major.size": 2.5, "axes.grid": True, "grid.alpha": 0.25, "grid.linewidth": 0.4,
+        "axes.linewidth": 0.55, "xtick.major.width": 0.47, "ytick.major.width": 0.47, "xtick.major.size": 2,
+        "ytick.major.size": 2, "axes.grid": False,
         "lines.linewidth": 1.2, "lines.markersize": 3.5, "pdf.fonttype": 42, "ps.fonttype": 42,
-        "savefig.dpi": 300, "savefig.bbox": "tight", "savefig.pad_inches": 0.02, "figure.dpi": 150})
+        "savefig.dpi": 300, "savefig.bbox": None, "figure.dpi": 288})
 
 
 def save(fig, name):
