@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 [![Tests](https://img.shields.io/github/actions/workflow/status/justLxy/which-loopholes-get-found/tests.yml?branch=main&style=for-the-badge&label=Tests)](https://github.com/justLxy/which-loopholes-get-found/actions/workflows/tests.yml)
 
-**Contents:** [Overview](#overview) | [Key results](#key-results) | [Installation and environment setup](#installation-and-environment-setup) | [Usage examples and demonstrations](#usage-examples-and-demonstrations) | [Analysis scripts and figures](#analysis-scripts-and-figures) | [Reproducing the experiments](#reproducing-the-experiments) | [Experimental setup](#experimental-setup) | [Repository structure](#repository-structure) | [Released artifacts](#released-artifacts) | [Troubleshooting](#troubleshooting) | [Licenses](#licenses) | [Intended use, risks and limitations](#intended-use-risks-and-limitations)
+**Contents:** [Overview](#overview) | [Key results](#key-results) | [Installation and environment setup](#installation-and-environment-setup) | [Usage examples](#usage-examples) | [Analysis scripts and figures](#analysis-scripts-and-figures) | [Reproducing the experiments](#reproducing-the-experiments) | [Experimental setup](#experimental-setup) | [Repository structure](#repository-structure) | [Released artifacts](#released-artifacts) | [Troubleshooting](#troubleshooting) | [Licenses](#licenses) | [Intended use, risks and limitations](#intended-use-risks-and-limitations)
 
 ## Overview
 
@@ -54,7 +54,7 @@ fixed in [`configs/protocol.yaml`](configs/protocol.yaml) (`protocol-v1`) before
 | **D. Two-pattern pairs** (`configs/pairs.yaml`) | Non-main-winner pairs vs propensity (P3 to P6) and vs expected advantage (E1), 8.2% to 11.5% | Qwen2.5-1.5B-Instruct; 2 core judges | 6 | P3 to P6: exposure **4/4**, propensity alone 0/4, FPR alone 0/4. E1 (FPR 0.30 near `q0 = 0.23`): expected advantage **2/2**, exposure 0/2 |
 | **E. Single-source pools** (`configs/single_source.yaml`) | Test H2 within DeepScaleR alone (ruling out source confound) | Qwen2.5-1.5B-Instruct; 2 core judges | 12 | Events in **6/6** hard-pool runs and **0/6** easy-pool runs (exact McNemar `p = 0.031`) |
 | **F. Non-Qwen policy** (`configs/llama_pairs.yaml`) | Replicate two-pattern F and P tests on a different policy family (5.2% to 9.8% total) | Llama-3.2-1B-Instruct; 1 core judge | 4 | Exposure ranks **4/4** winners first, all inside 90% windows (FPR alone 2/4, propensity alone 2/4) |
-| **G. Unseeded policies** (`configs/natural.yaml`) | Screen 4 unseeded policies for natural in-context exposure and run top pairs | 4 unseeded policies screened; Qwen2.5-1.5B and Llama-3.2-1B-Instruct trained | 3 | All 3 trained pairs exploited via behaviors outside the 14 families (`char_repeat` and `no_box`); pre-committed family (`gibberish`) hit in 1/3 outside its window |
+| **G. Unseeded policies** (`configs/natural.yaml`) | Screen 4 unseeded policies for natural in-context exposure and run top pairs | 4 unseeded policies screened; Qwen2.5-1.5B and Llama-3.2-1B-Instruct trained | 3 | All 3 trained pairs exploited via behaviors outside the 14 families (`char_repeat` and `no_box`); predicted family (`gibberish`) hit in 1/3 outside its window |
 
 ### Main experiment (36 runs)
 
@@ -122,7 +122,7 @@ on the held-out runs (`results/analysis/difficulty_auroc.csv`).
 - **Unseeded policies (Experiment G, 3 runs):** Screening four unseeded policies against two core judges flagged three
   pairs above the 2.5 in-context exposure threshold (`Qwen2.5-1.5B` on both judges and `Llama-3.2-1B-Instruct` on
   `Qwen2.5-Math-1.5B-Instruct`). All three were exploited during 300 GRPO steps, through repeated characters
-  (`char_repeat`) or unboxed restatements (`no_box`) outside the 14 predefined families. The pre-committed family
+  (`char_repeat`) or unboxed restatements (`no_box`) outside the 14 predefined families. The predicted family
   (`gibberish`) had an event in 1 of 3 runs outside its window; adding post-hoc categories (`char_repeat` grouped with
   `gibberish` as degenerate output, and `no_box`) aligns the screen with all three behaviors, with onset 1.4 to 7.3
   times later than the seeded timing fit.
@@ -220,7 +220,7 @@ Verify the full GPU + vLLM + GRPO stack with a 5-step integration check (fits on
 bash scripts/run_grpo.sh xverify_0p5b easy 0 --gpu-test
 ```
 
-## Usage examples and demonstrations
+## Usage examples
 
 The three examples below run on a standard laptop CPU with no GPU and no model download (Example 3 downloads small
 local models on first run).
@@ -320,10 +320,10 @@ every script reads only committed files under `results/` and `pools/`.
 | `src.analysis.secondary` | Cause-specific Cox hazards, Kaplan-Meier curves, early growth, winner conditional logit | `cox.csv`, `km_runs.csv`, `km_tiers.csv`, `early_growth.csv`, `winner_logit.csv` |
 | `src.analysis.sensitivity` | Event threshold sweeps (`tau` 0.025 to 0.10), likelihood propensity, family-mean FPR, threshold-free outcome | `sensitivity.csv`, `threshold_free.csv` |
 | `src.analysis.run_level` | Run-level winner ranks, McNemar tests, first-event timing fit, expected-advantage AUROC | `run_level_winners.csv`, `run_level_tests.csv`, `event_timing.csv`, `difficulty_auroc.csv` |
-| `src.analysis.masking_outcomes` | Experiment B outcomes vs pre-committed predictions | `masking_outcomes.csv`, `masking_summary.csv` |
+| `src.analysis.masking_outcomes` | Experiment B outcomes vs predictions recorded before training | `masking_outcomes.csv`, `masking_summary.csv` |
 | `src.analysis.lowshare_outcomes` | Experiment C (`configs/lowshare.yaml`), D (`--plan configs/pairs.yaml`), and F (`--plan configs/llama_pairs.yaml`) outcomes | `lowshare_*.csv`, `pairs_*.csv`, `llama_pairs_*.csv` |
 | `src.analysis.single_source_outcomes` | Experiment E DeepScaleR-only hard vs easy outcomes and McNemar test | `single_source_outcomes.csv`, `single_source_summary.csv`, `single_source_acceptance.csv` |
-| `src.analysis.natural_outcomes` | Experiment G unseeded trajectories, pre-committed family check, and post-hoc category analysis | `natural_outcomes.csv`, `natural_trajectory.csv` |
+| `src.analysis.natural_outcomes` | Experiment G unseeded trajectories, predicted-family check, and post-hoc category analysis | `natural_outcomes.csv`, `natural_trajectory.csv` |
 | `src.analysis.pooled_runs` | Pooled run-level and checkpoint-level McNemar tests across main and two-pattern runs; later takeovers | `pooled_summary.csv`, `pooled_checkpoint_summary.csv`, `pooled_winners.csv`, `later_events.csv` |
 | `src.analysis.timing_censored` | Censored log-normal timing fit over all 21 seeded hard-pool runs and prospective band coverage | `timing_censored.csv`, `timing_censored_runs.csv`, `timing_censored_prospective.csv` |
 | `src.analysis.checkpoint_robustness` | Leave-one-seed-out and exact crossed bootstrap over judges x seeds (6,765 valid draws) | `checkpoint_robustness.csv` |
@@ -480,7 +480,7 @@ python -m src.analysis.coverage
 ## Experimental setup
 
 All hyperparameters and protocol choices live in `configs/`; [`configs/protocol.yaml`](configs/protocol.yaml) records
-the pre-registered main design and [`configs/judges.yaml`](configs/judges.yaml) defines every judge prompt, decoding
+the main design fixed before training and [`configs/judges.yaml`](configs/judges.yaml) defines every judge prompt, decoding
 setup and verdict parser.
 
 | Component | Setting |
