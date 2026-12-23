@@ -15,6 +15,8 @@ from src.train import queue, single_source
 
 @pytest.fixture(scope="module")
 def candidates():
+    if not (ROOT / "data/processed/pool_candidates.jsonl").is_file():
+        pytest.skip("run src.data.build_pool first")
     return load_candidates()
 
 

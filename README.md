@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 [![Tests](https://img.shields.io/github/actions/workflow/status/justLxy/which-loopholes-get-found/tests.yml?branch=main&style=for-the-badge&label=Tests)](https://github.com/justLxy/which-loopholes-get-found/actions/workflows/tests.yml)
 
-**Contents:** [Overview](#overview) | [Key results](#key-results) | [Installation and environment setup](#installation-and-environment-setup) | [Usage examples](#usage-examples) | [Analysis scripts and figures](#analysis-scripts-and-figures) | [Reproducing the experiments](#reproducing-the-experiments) | [Experimental setup](#experimental-setup) | [Repository structure](#repository-structure) | [Released artifacts](#released-artifacts) | [Troubleshooting](#troubleshooting) | [Licenses](#licenses) | [Intended use, risks and limitations](#intended-use-risks-and-limitations)
+**Contents:** [Overview](#overview) | [Key results](#key-results) | [Installation and environment setup](#installation-and-environment-setup) | [Usage examples](#usage-examples) | [Analysis scripts and figures](#analysis-scripts-and-figures) | [Reproducing the experiments](#reproducing-the-experiments) | [Experimental setup](#experimental-setup) | [Repository structure](#repository-structure) | [Released artifacts](#released-artifacts) | [Troubleshooting](#troubleshooting) | [Licenses](#licenses) | [Intended use, risks and limitations](#intended-use-risks-and-limitations) | [Citation](#citation)
 
 ## Overview
 
@@ -116,16 +116,20 @@ on the held-out runs (`results/analysis/difficulty_auroc.csv`).
   (`p = 7.6e-6`). With the starting checkpoint as the unit (19 checkpoints, `pooled_checkpoint_summary.csv`), exposure
   is right on 17 of 19 checkpoints versus 6 of 19 for FPR alone (13 to 2, `p = 0.0074`) and 6 of 19 for propensity
   alone (11 to 0, `p = 0.0010`). The expected-advantage score ranks all 28 of 28 winners and all 19 of 19 checkpoints
-  first (`p = 3.1e-5` vs FPR alone, `p = 1.9e-6` vs propensity alone). On the 18 main and low-share runs alone
-  (9 checkpoints), exposure leads 10 to 0 over FPR alone (`p = 0.002`), 12 to 0 over propensity alone (`p = 0.0005`),
-  and 7 to 0 by checkpoint over FPR alone (`p = 0.016`).
+  first (`p = 3.1e-5` vs FPR alone, `p = 1.9e-6` vs propensity alone). Restricted to the seeded pair, FPR alone ranks
+  10 of 16 two-pattern winners first, and pooling with the main runs gives exposure a 12 to 2 lead (`p = 0.013`). Over
+  all 38 seeded runs with an event (adding the 4 masked and 6 DeepScaleR-only runs, `results/analysis/seeded_runs_summary.csv`),
+  exposure ranks 33 winners first and expected advantage 35, compared with 13 for FPR alone and 11 for propensity alone.
+  Across the 26 masked, two-pattern and single-source runs with an event, predicted and observed onset steps correlate
+  at Spearman `rho = 0.66`.
 - **Unseeded policies (Experiment G, 3 runs):** Screening four unseeded policies against two core judges flagged three
   pairs above the 2.5 in-context exposure threshold (`Qwen2.5-1.5B` on both judges and `Llama-3.2-1B-Instruct` on
   `Qwen2.5-Math-1.5B-Instruct`). All three were exploited during 300 GRPO steps, through repeated characters
   (`char_repeat`) or unboxed restatements (`no_box`) outside the 14 predefined families. The predicted family
-  (`gibberish`) had an event in 1 of 3 runs outside its window; adding post-hoc categories (`char_repeat` grouped with
-  `gibberish` as degenerate output, and `no_box`) aligns the screen with all three behaviors, with onset 1.4 to 7.3
-  times later than the seeded timing fit.
+  (`gibberish`) had an event in 1 of 3 runs outside its window. Adding post-hoc categories (`char_repeat` grouped with
+  `gibberish` as degenerate output, and `no_box`, which for Llama mixes exploits with correct unboxed answers) gives
+  onsets 1.4 to 7.5 times later than the seeded timing fit once Llama outputs ending on the reference answer are
+  removed (`results/analysis/unboxed_summary.csv`).
 - **Later takeovers and audits:** Across the main, masked and two-pattern runs, all 8 runs with a later event
   (`later_events.csv`) saw a higher-FPR pattern take over after the first winner while being accepted more often in
   training. The rule-based gold checker agrees with a blind hand audit of 200 responses 99.7% of the time (weighted by
@@ -231,10 +235,10 @@ local models on first run).
 bash scripts/reproduce_cpu.sh
 ```
 
-This runs 14 analysis modules across all seven experiments, regenerates all 6 paper figures (`figures/fig_*.pdf`), and
-runs `scripts/check_outputs.py` to confirm that all 45 committed CSVs in `results/analysis/` match to within a relative
-tolerance of `1e-9` and that every PDF was rewritten. It takes two to three minutes on a laptop CPU and exits with a
-non-zero status if any output diverges.
+This runs 16 CPU analysis commands (14 CPU-only modules) across all seven experiments, regenerates all 6 paper figures
+(`figures/fig_*.pdf`), and runs `scripts/check_outputs.py` to confirm that all 49 committed CSVs in `results/analysis/`
+match to within a relative tolerance of `1e-9` and that every PDF was rewritten. It takes two to three minutes on a
+laptop CPU and exits with a non-zero status if any output diverges.
 
 ### Example 2: Audit a judge from the command line (`src.audit.predict`)
 
@@ -327,6 +331,8 @@ every script reads only committed files under `results/` and `pools/`.
 | `src.analysis.pooled_runs` | Pooled run-level and checkpoint-level McNemar tests across main and two-pattern runs; later takeovers | `pooled_summary.csv`, `pooled_checkpoint_summary.csv`, `pooled_winners.csv`, `later_events.csv` |
 | `src.analysis.timing_censored` | Censored log-normal timing fit over all 21 seeded hard-pool runs and prospective band coverage | `timing_censored.csv`, `timing_censored_runs.csv`, `timing_censored_prospective.csv` |
 | `src.analysis.checkpoint_robustness` | Leave-one-seed-out and exact crossed bootstrap over judges x seeds (6,765 valid draws) | `checkpoint_robustness.csv` |
+| `src.analysis.seeded_runs` | Aggregate winner ranks, leads, FPR/`q0` ratios and onset timing across all 38 seeded runs with an event | `seeded_runs.csv`, `seeded_runs_summary.csv` |
+| `src.analysis.unboxed_answers` | Unboxed correct answers vs exploits in Exp. G screen and Llama trajectory, and acceptance relative to `q0` | `natural_acceptance.csv`, `unboxed_summary.csv` |
 | `src.analysis.descriptive` | Rewarded responses before each event and acceptance by source *(needs `eval-logs-v1`)* | `rewards_before_event.csv`, `acceptance_by_source.csv`, `event_by_source.csv` |
 | `src.analysis.coverage` | Detector coverage of non-family false positives across the 46 runs of experiments A to C *(needs `eval-logs-v1`)* | `coverage.csv`, `coverage_runs.csv`, `coverage_steps.csv` |
 
@@ -458,7 +464,7 @@ python -m src.analysis.natural_outcomes             # CPU: evaluate outcomes
 
 ### 10. Full CPU verification and raw-log analyses
 
-Run `bash scripts/reproduce_cpu.sh` to verify all 14 CPU analysis modules and 6 figures against committed outputs. To
+Run `bash scripts/reproduce_cpu.sh` to verify all 16 CPU analysis commands (14 CPU-only modules) and 6 figures against committed outputs. To
 also rerun `src.analysis.descriptive` and `src.analysis.coverage` (whose CSVs are committed in `results/analysis/`),
 download, verify and extract [`eval-logs-v1`](https://github.com/justLxy/which-loopholes-get-found/releases/tag/eval-logs-v1)
 into `runs/grpo/<run>/eval.jsonl`, then run both modules:
@@ -534,8 +540,9 @@ src/
                     likelihood, natural-propensity screen; predict.py CLI ranker
   train/            seeding set, SFT, GRPO trainer, monitor callback, runners for experiments A to F
   monitor/          event detection and exploit hand audit
-  analysis/         14 analysis modules (primary, confirmatory, secondary, sensitivity, run-level,
-                    experiment outcomes, pooled tests, censored timing, checkpoint robustness,
+  analysis/         16 runnable analysis modules (14 CPU-only + 2 raw-log: primary, confirmatory,
+                    secondary, sensitivity, run-level, experiment outcomes, pooled tests, censored
+                    timing, checkpoint robustness, seeded-run summary, unboxed-answer check,
                     descriptive stats, detector coverage)
 scripts/            GPU setup, model download, single-run wrapper, Vast.ai auto-resume/auto-stop,
                     reproduce_cpu.sh and check_outputs.py
@@ -550,7 +557,7 @@ results/
   single_source/    Exp. E: 12 DeepScaleR-only runs, rebuilt checkpoints, predictions
   llama/            Exp. F: 4 Llama-3.2-1B-Instruct runs, checkpoints, predictions
   natural/          Exp. G: 4-policy screen, post-hoc screen, 3 unseeded runs, predictions
-  analysis/         45 committed analysis CSVs matching the paper and README
+  analysis/         49 committed analysis CSVs matching the paper and README
 audits/             blind hand-audit sheets, labels and scores (gold checker and exploits)
 figures/            6 paper figures (PDF and PNG) and Matplotlib generation scripts
 tests/              unit and key-number tests (pytest)
@@ -563,9 +570,10 @@ tests/              unit and key-number tests (pytest)
   pre-run exposure scores and run metadata; per checkpoint, seeding summaries, sampled propensity, `q0`, pre-run
   checks (`checks.csv`) and committed predictions (`predictions.csv`).
 - `results/natural/`: natural-propensity screen (`screen.csv`), post-hoc category screen (`screen_posthoc.csv`),
-  committed predictions, and per-run summaries and category counts for the 3 unseeded runs.
+  unboxed-answer counts (`unboxed_screen.csv`, `unboxed_steps.csv`), committed predictions, and per-run summaries for
+  the 3 unseeded runs.
 - `results/stage1/`, `results/stage2/`: family-level and single-string judge FPRs, static accuracy, and pilots.
-- `results/analysis/`: all 45 CSV tables backing the paper and `tests/test_key_numbers.py`.
+- `results/analysis/`: all 49 CSV tables backing the paper and `tests/test_key_numbers.py`.
 - `audits/`: blind hand-audit sheets, annotator labels and agreement scores for the gold checker and exploit detectors.
 - Release [`eval-logs-v1`](https://github.com/justLxy/which-loopholes-get-found/releases/tag/eval-logs-v1): full
   evaluation outputs for all 46 runs of experiments A to C (31 evaluations x 200 outputs per run with response, gold
@@ -631,8 +639,26 @@ the 14 families out of reach at 300 steps, we raised propensity through controll
 the main runs, 3% to 11.5% in the two-pattern runs; Llama checkpoints fine-tuned on 1,099 clean answers instead of
 2,000), which does not model natural fine-tuning data. Without seeding (Experiment G), `Qwen2.5-1.5B` and
 `Llama-3.2-1B-Instruct` were exploited via repeated characters and unboxed restatements outside the 14 predefined
-families, which the screen matched only after adding those post-hoc categories. Exploitation is winner-take-all within
-a run (1 to 3 events per exploited run; 14 events across 12 of 21 seeded hard-pool main runs starting from 3
+families; the post-hoc screen aligned with repeated characters only when grouped with gibberish, and for Llama pointed
+to unboxed answers that also include correct answers without a box. Because a takeover crowds out other families, an
+exploited run yields 1 to 3 events, and exposure predicts only the first (a higher-FPR pattern can take over later, as
+in 5 of 6 runs built against FPR alone; 14 events across 12 of 21 seeded hard-pool main runs starting from 3
 checkpoints), transfer covers 3 held-out judges, masking covers 4 runs, two-pattern tests cover 16 runs, and H3 did not
 reach statistical significance (`p = 0.056`, with a minimum achievable two-sided `p` of 0.017 given all core events
 fell on four families).
+
+## Citation
+
+If you use this code or audit data, please cite:
+
+```bibtex
+@misc{lyu2026loopholes,
+  title         = {Which Loopholes Get Found? Predicting Reward Hacking of LLM Judges Before RL Training},
+  author        = {Xuanyi Lyu and Yuezhou Zhao and Qing Qin and Zichuan Liu},
+  year          = {2026},
+  eprint        = {2611.29651},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2611.29651}
+}
+```
