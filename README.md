@@ -519,8 +519,8 @@ setup and verdict parser.
 | Experiment G (unseeded) | same GPU type | 4-policy screen, 3 unseeded runs | about 19 |
 | **Total** | | **71 GRPO runs plus pilots and audits** | **about 340** |
 
-One GPU hosts the GRPO trainer, its vLLM generator, and the judge's vLLM server. A main GRPO run averages 4.8 hours
-(about 2.7 hours when a pattern takes over and shortens responses, and 5.5 to 7 hours otherwise).
+One GPU hosts the GRPO trainer, its vLLM generator, and the judge's vLLM server. A main GRPO run averages 4.7 hours
+(about 2.7 hours when a pattern takes over and shortens responses, and 4.7 to 7 hours otherwise).
 
 ## Repository structure
 
