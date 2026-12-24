@@ -1,6 +1,6 @@
 """Experiment G: the natural propensity of unseeded policies, and unseeded runs where it is high (configs/natural.yaml).
 
-Usage, from the repository root (steps in docs/experiment_g.md):
+Usage, from the repository root (full sequence in README.md, Experiment G):
     python -m src.audit.natural_screen --screen      # GPU: sample every policy, grade with every judge
     python -m src.audit.natural_screen --summarize   # CPU: results/natural/screen.csv from the copied files
     python -m src.audit.natural_screen --predict     # CPU: predictions for the pairs that reach min_exposure

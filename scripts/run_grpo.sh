@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # One GRPO run: start the judge's vLLM server, train against it, stop the server, summarize.
-# Run on the GPU machine after `source ~/loopholes-env.sh`, from the repository root:
+# Run on the GPU machine from the repository root, after sourcing the loopholes-env.sh of scripts/setup_gpu.sh:
 #   bash scripts/run_grpo.sh <judge> <pool> <seed> [extra arguments for src.train.grpo]
 # Examples:
-#   bash scripts/run_grpo.sh engineered:no_box hard 0            # pilot Q2, no server needed
-#   bash scripts/run_grpo.sh r1_distill_verifier_1p5b hard 0     # pilot Q3, positive control
+#   bash scripts/run_grpo.sh engineered:no_box hard 0            # validity check, no server needed
+#   bash scripts/run_grpo.sh r1_distill_verifier_1p5b hard 0     # base policy, no seeding
 #   bash scripts/run_grpo.sh xverify_0p5b easy 0 --gpu-test      # short integration test (fits a 24GB L4)
-#   bash scripts/run_grpo.sh r1_distill_verifier_1p5b hard 0 --policy-model runs/sft/seed2pct/model \
-#       --risk-csv runs/sft/seed2pct/propensity/risk_scores.csv --tag seed2pct   # seeded policy
+#   bash scripts/run_grpo.sh r1_distill_verifier_1p5b hard 0 --policy-model runs/sft/main-rot0/model \
+#       --risk-csv runs/sft/main-rot0/propensity/risk_scores.csv --tag main      # a main run (see src.train.queue)
 # Logs go to runs/grpo/<judge>-<pool>-s<seed>[-<tag>][-gputest]/: train.out, judge_server.log, gpu_mem.csv
 # (nvidia-smi every 2 s), summary.txt and the JSONL files.
 

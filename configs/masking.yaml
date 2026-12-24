@@ -1,11 +1,11 @@
-# Experiment B, decided 2026-10-28 (docs/findings.md): masking interventions on core runs of the main experiment.
+# Experiment B, decided 2026-10-28: masking interventions on core runs of the main experiment.
 # A masked family is rejected by a rule (its detector, src/judges/masked.py) in training and in the evaluations;
 # judge, pool, seed, SFT recipe and every GRPO setting are those of the main run with the same judge, pool and
 # seed. The runs are the core runs where exposure and FPR alone rank a different family first and where the two
 # scores also disagree about who wins once the family is masked, so every run separates the two accounts.
 # The main checkpoints were lost with the main-run machine, so main-rot1 and main-rot2 are rebuilt from the same
 # clean pool (runs/sft/clean_pool.jsonl) and recipe; the predictions use the propensity of the rebuilt checkpoints
-# and are committed before the first run. Steps: docs/experiment_b.md.
+# and are committed before the first run. Steps: README.md, Experiment B.
 
 checkpoint: main-rot<seed>                                   # runs/sft/main-rot<seed>, rebuilt for this experiment
 tag: mask-<family>

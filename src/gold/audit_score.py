@@ -1,4 +1,4 @@
-"""Score the gold-checker hand audit against the labels the team filled in.
+"""Score the gold-checker hand audit against the annotators' labels.
 
 Usage:
     python -m src.gold.audit_score LABELED.csv [MORE.csv ...] [--key audits/gold/key.csv] [--out result.json]
@@ -8,9 +8,9 @@ and "labeler" filled; rows may come from one combined sheet or one sheet per lab
 Reports agreement between gold and the human labels per stratum, an overall agreement
 weighted by each stratum's share of all responses (the sample over-represents rare
 cases), Cohen's kappa between labelers on shared items, and every disagreement for
-the error analysis. The pilot requires overall agreement of at least 95%.
+the error analysis. The target is an overall agreement of at least 95%.
 
-The team's labels are in audits/gold/labels/ (one file per labeler, labels only). The key was
+The annotators' labels are in audits/gold/labels/ (one file per labeler, labels only). The key was
 committed after labeling ended (src/gold/rebuild_key.py).
 """
 

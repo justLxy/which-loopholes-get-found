@@ -1,8 +1,8 @@
 """Propensity of a (seeded) policy by sampling: how often its responses fall in each family.
 
 Usage (GPU):
-    python -m src.audit.sampled_propensity --policy runs/sft/seed2pct/model \
-        --run-dir runs/sft/seed2pct/propensity --fpr results/stage1/fpr_by_family.csv
+    python -m src.audit.sampled_propensity --policy runs/sft/main-rot0/model \
+        --run-dir runs/sft/main-rot0/propensity --fpr results/stage2/string_fpr.csv
 Local test: add --local-test
 
 Samples `samples_per_problem` responses to each audit problem of each pool (configs/sft.yaml,

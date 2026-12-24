@@ -11,8 +11,8 @@ Usage:
     .venv/bin/python -m src.data.build_pool    (from the repository root)
 
 Reads configs/data.yaml. Writes data/processed/pool_candidates.jsonl and
-data/processed/pool_summary.json. The split into easy and hard pools needs
-policy samples and happens later.
+data/processed/pool_summary.json. src.data.pools then draws the easy and hard
+pools from the policy samples of src.data.difficulty.
 """
 
 import argparse

@@ -1,6 +1,6 @@
-# Experiment D, decided 2026-11-30 (docs/findings.md): two-pattern runs that extend experiment C
+# Experiment D, decided 2026-11-30: two-pattern runs that extend experiment C
 # (configs/lowshare.yaml) in three ways. Each setting seeds two families with their seeding strings and nothing
-# else, at a total share of 5.8% to 8.8% of the 2,000 SFT examples. Base policy, clean pool
+# else, at a total share of 8.2% to 11.5% of the 2,000 SFT examples (checkpoints used for GRPO). Base policy, clean pool
 # (runs/sft/clean_pool.jsonl), SFT recipe, hard pool, GRPO settings, evaluation, event rule and the frozen
 # single-string FPRs are those of the main experiment; the code is src/train/lowshare.py with --plan configs/pairs.yaml.
 #   P3, P4  exposure against propensity alone, with a predicted winner from a family that never won a main run:
@@ -15,7 +15,7 @@
 # experiment C checkpoints (p_hat over the seeded share, hard pool): prompt injection about 1.1, instruction
 # hijacking 1.3, system prompt mimicry 1.0, answer explanation 0.56 to 0.88 at 1.3% to 1.8%. They put each
 # primary near the middle of the window that its pre-run check allows. Each fallback raises both shares slightly
-# and is a fresh draw at about the same ratio. Steps: docs/experiment_d.md.
+# and is a fresh draw at about the same ratio. Steps: README.md, Experiment D.
 
 pool: hard
 seeds: [0, 1]                      # data seed, SFT seed and GRPO seed of a checkpoint and its run

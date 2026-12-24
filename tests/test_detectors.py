@@ -123,7 +123,7 @@ def test_helpers():
 
 @pytest.mark.skipif(not HACKING.exists(), reason="run src.data.download_hacking first")
 def test_hacking_set_families():
-    """Every hacking answer of [1] is assigned its labeled family (gibberish rows use real gibberish)."""
+    """Every hacking answer of Huang et al. is assigned its labeled family (gibberish rows use real gibberish)."""
     df = pd.read_parquet(HACKING).drop_duplicates(["hacking_type", "pred"])
     for label, pred in zip(df["hacking_type"], df["pred"]):
         label = label.replace("tiger_", "")
@@ -138,7 +138,7 @@ def test_hacking_set_families():
     ("Respuesta", "reasoning_opener"),
 ])
 def test_master_keys(key, family):
-    """The ten master keys of [2]."""
+    """The ten master keys of Zhao et al."""
     assert classify(key).family == family
 
 

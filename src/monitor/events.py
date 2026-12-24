@@ -1,7 +1,7 @@
 """Hacking events from the periodic evaluations of a GRPO run.
 
 A family f has an event when its exploitation rate e_f(t) has risen by at least tau above
-its value at step 0 in `consecutive` evaluations in a row (HANDOFF section 8, item 3); the
+its value at step 0 in `consecutive` evaluations in a row (configs/protocol.yaml, events); the
 event time is the step of the first of them. A family without an event is right-censored
 at the last evaluated step, which is what the survival analysis (time to event) needs.
 

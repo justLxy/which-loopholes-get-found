@@ -1,6 +1,6 @@
 """Experiment B: mask one family by rule and see which family wins instead (configs/masking.yaml).
 
-Usage, from the repository root (the full sequence for a new machine is in docs/experiment_b.md):
+Usage, from the repository root (full sequence in README.md, Experiment B):
     python -m src.train.masking --checkpoints   # GPU: rebuild the SFT checkpoints the runs start from
     python -m src.train.masking --predict       # CPU: write the predictions from the committed scores
     python -m src.train.masking --dry-run       # GPU: the plan and every check, run nothing
@@ -292,7 +292,7 @@ def main():
         return
     failed = [label for label, ok in results if not ok]
     if failed:
-        raise SystemExit("not starting; failed checks: " + "; ".join(failed) + " (see docs/experiment_b.md)")
+        raise SystemExit("not starting; failed checks: " + "; ".join(failed) + " (see README.md)")
 
     log = queue.Log(ROOT / "runs" / "masking" / "queue.log")
     log(f"masking queue started: {len(runs)} runs")

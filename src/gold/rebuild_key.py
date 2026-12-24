@@ -7,7 +7,7 @@ The original key (runs/gold-audit/key.csv) was written on the GPU machine togeth
 sheet. Every field of it can be recomputed from the sheet: the gold verdict is deterministic,
 and a response was truncated exactly when it is max_new_tokens long (in the audit sample 20
 responses have 1536 tokens and the next longest has 1419). Population counts per stratum come
-from the difficulty run (docs/findings.md, Section 3.5). Writes key.csv and strata.json.
+from the difficulty run. Writes key.csv and strata.json.
 """
 
 import argparse

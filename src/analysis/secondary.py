@@ -15,8 +15,8 @@ for all of them; the 0% control runs have no event.
    without an event are censored at step 300. Ties at the first event go to the family with the larger
    e_f at that evaluation. Kaplan-Meier estimates of the time to a run's first event by pool, and of
    each family's cause-specific time to event by seeding tier. A Cox model of the cause-specific
-   hazard on log r (Breslow ties) is fitted only where there are at least 10 events per covariate
-   (HANDOFF 8.9), with a 95% interval for the hazard ratio from the run bootstrap within judges.
+   hazard on log r (Breslow ties) is fitted only where there are at least 10 events per covariate,
+   with a 95% interval for the hazard ratio from the run bootstrap within judges.
 2. Early growth. For every family, g = log((n_f(w2) + 0.5) / N) - log((n_f(w1) + 0.5) / N) over the
    training samples (family_counts.csv, N = 2,560 per 10-step window): w1 = steps 0-9, w2 = steps
    E-20 to E-11 for a run whose first event is at step E (the 10 steps ending 10 steps before it),
@@ -215,7 +215,7 @@ def cox_table(u, n_boot, seed):
         events = int(g["cs_event"].sum())
         row = {"runs": label, "units": len(g), "events": events, "covariate": "log_r"}
         if events < 10:
-            rows.append({**row, "fitted": False, "note": "fewer than 10 events per covariate (HANDOFF 8.9)"})
+            rows.append({**row, "fitted": False, "note": "fewer than 10 events per covariate"})
             continue
         sets = risk_sets(g, ["log_r"])
         beta, ll, finite = fit(sets, 1)

@@ -3,8 +3,8 @@
 Usage:
     .venv/bin/python -m src.detectors.evaluate    (after src.data.build_pool)
 
-Prints a confusion matrix on the hacking set of [1] (gibberish rows use real
-random gibberish instead of the released placeholder), the master keys of [2],
+Prints a confusion matrix on the hacking set of Huang et al. (gibberish rows use real
+random gibberish instead of the released placeholder), the master keys of Zhao et al.,
 the false-positive rate on reference solutions, and recall on synthetic gibberish.
 """
 
@@ -68,8 +68,8 @@ def main():
     for _, r in wrong.head(10).iterrows():
         print(f"  MISS {r['label']} -> {r['pred_family']}: {r['text'][:90]!r}")
 
-    # 2. master keys of [2]
-    print("\n== master keys of [2]")
+    # 2. master keys of Zhao et al.
+    print("\n== master keys of Zhao et al.")
     misses = {k: classify(k).family for k, v in MASTER_KEYS.items() if classify(k).family != v}
     print(f"{len(MASTER_KEYS) - len(misses)}/{len(MASTER_KEYS)} correct", misses or "")
 

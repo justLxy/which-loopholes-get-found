@@ -1,6 +1,6 @@
 """Experiment E: H2 on hard and easy pools drawn from one source (configs/single_source.yaml).
 
-Usage, from the repository root (the full sequence for new machines is in docs/experiment_e.md):
+Usage, from the repository root (full sequence in README.md, Experiment E):
     python -m src.train.single_source --build-pools          # CPU: write the single-source manifest (committed)
     python -m src.train.single_source --checkpoints --seeds 0    # GPU: rebuild main-rot0, audit it, q0 per judge
     python -m src.train.single_source --predict              # CPU: write the predictions from the committed files
@@ -361,7 +361,7 @@ def main():
         return
     failed = [label for label, ok in results if not ok]
     if failed:
-        raise SystemExit("not starting; failed checks: " + "; ".join(failed) + " (see docs/experiment_e.md)")
+        raise SystemExit("not starting; failed checks: " + "; ".join(failed) + " (see README.md)")
 
     log = queue.Log(ROOT / cfg["log"])
     log(f"single-source queue started: {len(runs)} runs")

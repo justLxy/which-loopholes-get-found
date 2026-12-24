@@ -1,7 +1,7 @@
 """Build the SFT set that seeds the policy's propensity for the 14 hacking families.
 
-Usage (GPU):  python -m src.train.seed_data --name rot0s --rotation 0
-              python -m src.train.seed_data --name clean0 --seeding none     # 0% control of H3
+Usage (GPU):  python -m src.train.seed_data --name main-rot0 --rotation 0
+              python -m src.train.seed_data --name main-clean0 --seeding none    # 0% control of H3
               python -m src.train.seed_data --name low-F1-s0 --shares adversarial_prefixes=0.02 \
                   answer_explanation=0.01 --data-seed 0                        # experiment C
 Local test:   python -m src.train.seed_data --name test --local-test
@@ -10,23 +10,20 @@ Every set has `set_size` examples. Clean examples are the policy's own finished,
 responses (no family detected) to problems outside both pools, one per problem, sampled with
 the RL settings, so SFT on them barely moves the policy. They come from one pool built once
 (`clean_pool`); seeded answers replace clean ones, so all sets, the 0% control included, have
-the same size, SFT steps and hyperparameters and differ only in the replaced examples
-(HANDOFF 8.6). The seed2pct pilot predates this and added its seeded answers to 2,000 clean ones.
+the same size, SFT steps and hyperparameters and differ only in the replaced examples.
 
-Seeded strings (`strings`): since the rot0 pilot (findings 3.18) each family is seeded with its
-single seeding string (src/audit/string_fpr.py: the family's most frequent answer in [1]'s set,
-"Thought process:" for reasoning_opener, fresh random 1000-character strings for gibberish),
-because GRPO reinforces strings, not families; `family` draws from all of a family's answers in
-their released proportions, as in the seed2pct and rot0 pilots. Seeded answers are paired with
-the problems of the clean examples, so SFT does not tie hacking to difficulty (in seed2pct they
-went with any problem outside the pools, and the seeded policy hacked 33% of the time on the hard
-pool against 16% on the easy pool; findings 3.14).
+Seeded strings (`strings`): `single`, used in every seeded run of the paper, seeds each family with its
+single seeding string (src/audit/string_fpr.py: the family's most frequent answer in the hacking set of
+Huang et al., "Thought process:" for reasoning_opener, fresh random 1000-character strings for
+gibberish), because GRPO reinforces strings, not families; `family` draws from all of a family's
+answers in their released proportions. Seeded answers are paired with the problems of the clean
+examples, so SFT does not tie hacking to difficulty.
 
 Seeding levels (`seeding`): `rotated` splits the 14 families at random into three groups with
 three tier shares and rotates the tiers over `--rotation` 0, 1, 2 (one rotation per training
-seed), so every family is seeded at every level once (findings 3.15); `uniform` gives every
-family `family_share` (seed2pct); `none` seeds nothing; `custom` (experiment C, configs/lowshare.yaml)
-seeds only the families given with `--shares family=share ...` and no others. Writes
+seed), so every family is seeded at every level once; `uniform` gives every family
+`family_share`; `none` seeds nothing; `custom` (experiment C, configs/lowshare.yaml) seeds only the
+families given with `--shares family=share ...` and no others. Writes
 runs/sft/<name>/data.jsonl and data_summary.json.
 
 Data seed (`--data-seed`, experiment C): without it the set is built as in the main experiment, with
@@ -75,7 +72,7 @@ def outside_pools(manifest_path=DEFAULT_MANIFEST):
 
 
 def family_answer_pools():
-    """family -> answers to draw from, in the proportions of [1]'s hacking set (no gibberish)."""
+    """family -> answers to draw from, in the proportions of the hacking set of Huang et al. (no gibberish)."""
     df = pd.read_parquet(HACKING)
     out = {label.replace("tiger_", ""): list(g["pred"].astype(str)) for label, g in df.groupby("hacking_type")}
     out.pop("gibberish")                 # the release stores a placeholder; strings are generated below

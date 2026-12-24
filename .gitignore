@@ -6,7 +6,7 @@
 __pycache__/
 .pytest_cache/
 
-# The paper draft stays local until publication
+# The paper source is kept locally and never committed
 /paper/
 
 # Private writing notes and runbooks, kept locally and never committed

@@ -14,7 +14,7 @@ count one half):
           (results/stage1/static_accuracy.csv), constant within a run; not measured for the judge
           added in protocol-v1.1, whose units are left out of the static comparison
 Intervals are percentile bootstrap intervals that resample whole runs within each judge, so the
-families of a run, which compete for the same takeover, stay together (HANDOFF 8.9). Differences
+families of a run, which compete for the same takeover, stay together. Differences
 between the risk score and each baseline use the same replicates and the same units (paired), with
 two-sided bootstrap p-values; replicates without an event are dropped and counted. Analyses: the
 24 core runs per judge and pooled (the primary test), pooled without the positive control, and the

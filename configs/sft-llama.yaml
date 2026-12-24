@@ -1,4 +1,4 @@
-# Experiment F (a non-Qwen policy), decided 2026-11-30 (docs/findings.md): the SFT and propensity settings of
+# Experiment F (a non-Qwen policy), decided 2026-11-30: the SFT and propensity settings of
 # configs/sft.yaml for Llama-3.2-1B-Instruct. Only the policy, its clean pool, the pools it must avoid and the number
 # of samples per problem for the clean pool differ. The policy is the local copy written by src.policy.prepare,
 # whose chat template has a fixed date, so every stage sees the same prompt. The pools are Llama's own hard pool

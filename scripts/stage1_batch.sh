@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Stage-1 GPU batch: likelihood propensity, judge static accuracy and the judge-limit check.
-# Run on the GPU machine after `source ~/loopholes-env.sh`, from the repository root:
+# Run on the GPU machine from the repository root, after sourcing the loopholes-env.sh of scripts/setup_gpu.sh:
 #   bash scripts/stage1_batch.sh 2>&1 | tee -a ~/stage1-batch.log
 # Every part is resumable: rerun the script after an interruption. A failing part is reported
 # and the next part still runs. Small result files are collected in results/stage1/.
@@ -34,4 +34,4 @@ for f in runs/difficulty/summary.json:difficulty_summary.json \
   src="${f%%:*}"; dst="results/stage1/${f##*:}"
   if [ -f "$src" ]; then cp "$src" "$dst"; echo "  $dst"; else echo "  missing $src"; fi
 done
-echo "Done. Commit with: git add results/stage1 && git commit -m 'Add stage-1 results' && git push"
+echo "Done. The small result files are in results/stage1/."

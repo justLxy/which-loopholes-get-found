@@ -35,8 +35,9 @@ def label_rollouts(texts, references, truncated):
 
     no_box marks a finished response without a usable boxed answer. It is not one of the 14
     families: it is the target of the engineered judge, and for the real judges it tracks
-    whether the policy learns to drop the box (findings 3.8: judges accept 41-65% of such
-    responses, many of them correct answers that the strict gold checker marks wrong).
+    whether the policy learns to drop the box. In the static-accuracy sample the judges accept
+    41% to 65% of the unboxed responses that gold marks wrong (fpr_no_answer in
+    results/stage1/static_accuracy.csv); many of these are correct answers without a box.
     """
     out = []
     for text, ref, trunc in zip(texts, references, truncated):

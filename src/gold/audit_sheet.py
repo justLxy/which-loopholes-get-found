@@ -1,4 +1,4 @@
-"""Make the blind hand-audit sheet for the gold checker (pilot check: agreement >= 95%).
+"""Make the blind hand-audit sheet for the gold checker (target: agreement of at least 95%).
 
 Usage:
     python -m src.gold.audit_sheet --difficulty-run runs/difficulty [--n 200] [--shared 30]

@@ -9,15 +9,17 @@
 # events (tau 0.05) of every run directory go to runs/grpo/summaries-<time>.txt before stopping, and the
 # result files are packed into results/main/, results/masking/ and results/lowshare/ (the --pack-only of
 # each queue).
-# Stopping ends the GPU charge; the disk is kept and still billed ($0.056/h for 200 GB on Vast), and
-# someone else may rent the GPU meanwhile, so the instance may not restart until it is free again.
+# Scope: experiments A to C. The results of experiments D to G are not packed, and the queues of E
+# (src.train.single_source) and G (src.audit.natural_screen) are not watched.
+# Stopping ends the GPU charge; the disk is kept and still billed, and someone else may rent the GPU
+# meanwhile, so the instance may not restart until it is free again.
 
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 POLL_SECONDS=${POLL_SECONDS:-60}
 IDLE_POLLS=${IDLE_POLLS:-3}
 WAIT_FOR_START=${WAIT_FOR_START:-1800}
-PATTERN="src.train.grpo|scripts/run_grpo.sh|scripts/run_seeded_pilot.sh|src.train.queue|src.train.masking|src.train.lowshare"
+PATTERN="src.train.grpo|scripts/run_grpo.sh|src.train.queue|src.train.masking|src.train.lowshare"
 
 # A new tmux window does not have the project environment, and SSH shells may miss the container's
 # variables; take them from the environment file and from the container's first process.

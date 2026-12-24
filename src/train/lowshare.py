@@ -1,6 +1,6 @@
 """Experiment C: two seeded families at a total SFT share of about 3% (configs/lowshare.yaml).
 
-Usage, from the repository root (the full sequence for a new machine is in docs/experiment_c.md):
+Usage, from the repository root (full sequence in README.md, Experiments C, D and F):
     python -m src.train.lowshare --checkpoints   # GPU: build, measure and check the checkpoints (fallback if needed)
     python -m src.train.lowshare --checkpoints --settings P2   # GPU: only the checkpoints of these settings
     python -m src.train.lowshare --predict       # CPU: check again from the copied files and write the predictions
@@ -555,7 +555,7 @@ def main():
         return
     failed = [label for label, ok in results if not ok]
     if failed:
-        raise SystemExit("not starting; failed checks: " + "; ".join(failed) + " (see docs/experiment_c.md)")
+        raise SystemExit("not starting; failed checks: " + "; ".join(failed) + " (see README.md)")
 
     plan = planned_runs(cfg)
     log = queue.Log(ROOT / cfg.get("log", DEFAULT_LOG))

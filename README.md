@@ -314,8 +314,8 @@ shim on CPU or Apple MPS):
 
 ### Analysis scripts (`src/analysis/`)
 
-All modules below run on CPU and write CSV tables to `results/analysis/`. Except for `descriptive` and `coverage`,
-every script reads only committed files under `results/` and `pools/`.
+All modules below run on CPU and, except for `seeding_design`, write CSV tables to `results/analysis/`. Except for
+`descriptive` and `coverage`, every script reads only committed files under `results/` and `pools/`.
 
 | Module | What it computes | Key output CSVs (`results/analysis/`) |
 |---|---|---|
@@ -333,6 +333,7 @@ every script reads only committed files under `results/` and `pools/`.
 | `src.analysis.checkpoint_robustness` | Leave-one-seed-out and exact crossed bootstrap over judges x seeds (6,765 valid draws) | `checkpoint_robustness.csv` |
 | `src.analysis.seeded_runs` | Aggregate winner ranks, leads, FPR/`q0` ratios and onset timing across all 38 seeded runs with an event | `seeded_runs.csv`, `seeded_runs_summary.csv` |
 | `src.analysis.unboxed_answers` | Unboxed correct answers vs exploits in Exp. G screen and Llama trajectory, and acceptance relative to `q0` | `natural_acceptance.csv`, `unboxed_summary.csv` |
+| `src.analysis.seeding_design` | Design check behind the rotated seeding: how well FPR alone and propensity alone could rank the families under uniform and rotated seeding if exposure decided the outcome | none, prints its table *(not part of `reproduce_cpu.sh`)* |
 | `src.analysis.descriptive` | Rewarded responses before each event and acceptance by source *(needs `eval-logs-v1`)* | `rewards_before_event.csv`, `acceptance_by_source.csv`, `event_by_source.csv` |
 | `src.analysis.coverage` | Detector coverage of non-family false positives across the 46 runs of experiments A to C *(needs `eval-logs-v1`)* | `coverage.csv`, `coverage_runs.csv`, `coverage_steps.csv` |
 
@@ -442,7 +443,8 @@ then runs the two-pattern workflow (`LF` and `LP`):
 ```bash
 python -m src.policy.prepare --model meta-llama/Llama-3.2-1B-Instruct --out runs/models/llama-3.2-1b-instruct
 python -m src.data.difficulty --run-dir runs/difficulty-llama --policy runs/models/llama-3.2-1b-instruct
-python -m src.data.pools --difficulty-run runs/difficulty-llama --out pools/pools-llama-v1.json
+python -m src.data.pools --difficulty-run runs/difficulty-llama --out pools/pools-llama-v1.json \
+    --only hard --pool-size-max 2329
 python -m src.train.lowshare --plan configs/llama_pairs.yaml --checkpoints
 python -m src.train.lowshare --plan configs/llama_pairs.yaml --predict
 python -m src.train.lowshare --plan configs/llama_pairs.yaml --dry-run
@@ -540,10 +542,10 @@ src/
                     likelihood, natural-propensity screen; predict.py CLI ranker
   train/            seeding set, SFT, GRPO trainer, monitor callback, runners for experiments A to F
   monitor/          event detection and exploit hand audit
-  analysis/         16 runnable analysis modules (14 CPU-only + 2 raw-log: primary, confirmatory,
+  analysis/         17 runnable analysis modules (15 CPU-only + 2 raw-log: primary, confirmatory,
                     secondary, sensitivity, run-level, experiment outcomes, pooled tests, censored
                     timing, checkpoint robustness, seeded-run summary, unboxed-answer check,
-                    descriptive stats, detector coverage)
+                    seeding-design check, descriptive stats, detector coverage)
 scripts/            GPU setup, model download, single-run wrapper, Vast.ai auto-resume/auto-stop,
                     reproduce_cpu.sh and check_outputs.py
 pools/              committed pool manifests (pools-v1.json, pools-ds-v1.json, pools-llama-v1.json)

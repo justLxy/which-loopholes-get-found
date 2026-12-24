@@ -1,6 +1,6 @@
 """Seed the policy: SFT on the set built by src.train.seed_data, before RL.
 
-Usage (GPU):  python -m src.train.sft --name seed2pct
+Usage (GPU):  python -m src.train.sft --name main-rot0 --seed 0
 Local test:   python -m src.train.sft --name test --local-test
 
 Full fine-tuning with TRL's SFTTrainer on prompt-completion pairs, loss on the completion only

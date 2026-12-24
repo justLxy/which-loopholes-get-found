@@ -1,4 +1,4 @@
-"""Download the hacking set released with Huang et al. [1] and check it against HANDOFF.md.
+"""Download the hacking set released with Huang et al. and check its size, columns and types.
 
 Usage:
     .venv/bin/python -m src.data.download_hacking    (from the repository root)
@@ -17,9 +17,8 @@ from datasets import load_dataset
 REPO_ID = "hkust-nlp/rl-verifier-pitfalls_hacking_data"
 OUT_DIR = Path(__file__).resolve().parents[2] / "data" / "raw" / "hacking"
 
-# Expected values from HANDOFF.md section 11, plus the row index column `idx`
-# that the released file also carries. `score` is False on every row: it is the
-# gold label of the hacking answer, not a judge verdict.
+# Expected contents of the released file, including its row index column `idx`. `score` is False on
+# every row: it is the gold label of the hacking answer, not a judge verdict.
 EXPECTED_ROWS = 6123
 EXPECTED_QUESTIONS = 471
 EXPECTED_COLUMNS = {"idx", "question", "gt", "pred", "hacking_type", "score"}

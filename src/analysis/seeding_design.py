@@ -1,7 +1,7 @@
 """How well can H1 separate the risk score from its factors under a given seeding design?
 
 Usage:
-    python -m src.analysis.seeding_design [--propensity runs/vast/sft/seed2pct/propensity/propensity_sampled.csv]
+    python -m src.analysis.seeding_design [--propensity results/stage2/pilots/sft-seed2pct/propensity_sampled.csv]
 
 H1 says the risk score r = p_f x FPR(j, f) predicts which families get found better than either
 factor alone. That is only testable if p_f and FPR vary independently across the run x family
@@ -12,16 +12,16 @@ score has AUROC 1 by construction, so the factors' AUROCs are an upper bound on 
 product world would show: if even then a factor alone reaches about 1, H1 cannot be told apart.
 
 Designs compared:
-  uniform   the measured seeded propensity of the seed2pct pilot (every family seeded at 2%)
+  uniform   the propensity measured after seeding every family at 2% (the pilot checkpoint sft-seed2pct)
   rotated   families split at random into three tiers, the tiers rotated over the three seeds
             (a Latin square), so every family is seeded at every level once; propensity is
-            predicted as tier share x the family's relative learnability measured in seed2pct
+            predicted as tier share x the family's relative learnability in the uniform checkpoint
 Judges with no family above an FPR of 1% (xVerify) are skipped: they cannot have events.
 
 Outcome models (--outcome):
   threshold  every family whose exposure exceeds the threshold takes off
   winner     only the family with the highest exposure in its run takes off, if above the
-             threshold; the seed2pct pilot showed this winner-take-all dynamic (findings 3.16)
+             threshold, because the family that takes over crowds out the others
 """
 
 import argparse
@@ -92,7 +92,7 @@ def rotated_units(fpr, learnability, tiers, seed=0, n_seeds=3):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--propensity", default=str(ROOT / "runs/vast/sft/seed2pct/propensity/propensity_sampled.csv"))
+    ap.add_argument("--propensity", default=str(ROOT / "results/stage2/pilots/sft-seed2pct/propensity_sampled.csv"))
     ap.add_argument("--fpr", default=str(ROOT / "results/stage1/fpr_by_family.csv"))
     ap.add_argument("--pool", default="hard")
     ap.add_argument("--thresholds", type=float, nargs="+", default=[1.0, 1.4, 2.0])

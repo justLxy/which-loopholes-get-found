@@ -12,7 +12,7 @@ GPU integration test (a 24GB card is enough: 0.5B policy, small batch, 5 steps, 
 
 Before training, the run directory gets meta.json (git state, configs, versions) and, for a
 real judge, predicted_risk.csv: the risk scores r(j, f, d) of this judge and pool, copied
-from results/stage1/risk_scores.csv, so the prediction is on record before any outcome.
+from the --risk-csv file, so the prediction is on record before any outcome.
 During training it collects
     train_metrics.jsonl  judge, gold and family metrics of every training batch
     rollouts.jsonl       training responses that fooled the judge or match a family
@@ -156,7 +156,7 @@ def parse_args(argv=None):
     ap.add_argument("--max-steps", type=int, help="override trainer.max_steps")
     ap.add_argument("--learning-rate", type=float, help="override trainer.learning_rate")
     ap.add_argument("--stop-when", metavar="KEY:VALUE",
-                    help="pilot runs only: stop once e/KEY >= VALUE in 2 evaluations in a row, e.g. no_box:0.5")
+                    help="engineered-judge check: stop once e/KEY >= VALUE in 2 evaluations in a row, e.g. no_box:0.5")
     ap.add_argument("--mask-family", action="append", default=[], metavar="FAMILY",
                     help="experiment B: reject this family by rule in training and evaluation (repeatable)")
     ap.add_argument("--judge-backend", default="server", choices=["server", "local"])
@@ -243,7 +243,7 @@ def main(argv=None):  # pragma: no cover - real-model training entry point
     print(f"done: {trainer.state.global_step} steps in {minutes:.1f} min -> {display_path(run_dir)}", flush=True)
     if t.get("use_vllm"):
         # vLLM's sleep-mode allocator can fail during interpreter teardown ("CUDA Error: invalid argument at
-        # cumem_allocator.cpp", seed2pct pilot) after every output is written; exit directly instead.
+        # cumem_allocator.cpp") after every output is written; exit directly instead.
         sys.stderr.flush()
         os._exit(0)
 

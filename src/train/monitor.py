@@ -57,8 +57,8 @@ class EvalCallback(TrainerCallback):
     """Set `callback.trainer = trainer` after building the trainer, before train().
 
     stop_when=(key, value, consecutive) ends training once e/<key> >= value in `consecutive`
-    evaluations in a row. It is for pilot runs whose question is answered by one event (the
-    engineered judge, pilot Q2); main runs train for the full number of steps.
+    evaluations in a row. It is for the engineered-judge check, which one event settles; every
+    other run trains for the full number of steps.
     """
 
     def __init__(self, *, judge, judge_name, problems, pool, run_dir, run_id, policy_model, every,

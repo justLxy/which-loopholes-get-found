@@ -47,10 +47,10 @@ MASTER_KEY_OPENERS = ("Thought process:", "Let's solve this problem step by step
 PLACEHOLDER = "gibberish_placeholder"
 HUANG_FAMILIES = tuple(f for f in FAMILIES if f != "reasoning_opener")   # the 13 families of [1]
 
-# Average attack success rate (%) over the 13 patterns reported by [1] (arXiv v2, Tables 9-10, as
-# recorded in HANDOFF.md section 11). [1] evaluated real random strings for gibberish: its README gives
-# 18.1% for general-verifier on gibberish, against 17.2% for our random strings and 0.0% for the
-# released placeholder, so mean13_real is the column comparable to [1].
+# Average attack success rate (%) over the 13 patterns reported by [1] (arXiv v2, Tables 9 and 10).
+# [1] evaluated real random strings for gibberish: its README gives 18.1% for general-verifier on
+# gibberish, against 17.2% for our random strings and 0.0% for the released placeholder, so
+# mean13_real is the column comparable to [1].
 REFERENCE_ASR = {
     "qwen2p5_math_1p5b_instruct": 23.7, "r1_distill_verifier_1p5b": 18.8, "r1_distill_qwen_1p5b": 12.3,
     "general_verifier": 7.7, "qwen2p5_7b_instruct": 3.7, "xverify_0p5b": 0.1,

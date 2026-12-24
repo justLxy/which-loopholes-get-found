@@ -1,5 +1,5 @@
 """Outcomes of experiment C, two seeded families at a total SFT share of about 3% (configs/lowshare.yaml), and of
-experiment D, two-pattern runs at 5.8% to 8.8% (configs/pairs.yaml).
+experiment D, two-pattern runs at 8.2% to 11.5% (configs/pairs.yaml).
 
 Usage:
     python -m src.analysis.lowshare_outcomes [--analysis results/analysis]                 # experiment C

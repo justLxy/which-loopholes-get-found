@@ -21,7 +21,7 @@ Two-sided p: the probability of a statistic at least as far from the null mean a
 The matched 0% control (clean-only SFT, the control judge, hard pool) is reported beside it: events
 per dose, and the exact sign test on the three seed pairs of seeded and control runs.
 
-Holm correction covers the five confirmatory tests (findings 3.22): the three pooled core comparisons
+Holm correction covers the five confirmatory tests: the three pooled core comparisons
 of H1 (bootstrap p-values, where 0 is replaced by 1 / replicates) and the H2 and H3 tests.
 Writes confirmatory.csv, h3_dose.csv and h2_acceptance.csv to --analysis.
 """

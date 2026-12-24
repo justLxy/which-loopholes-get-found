@@ -2,8 +2,8 @@
 
 Usage:
     python -m src.data.difficulty --run-dir runs/difficulty [--limit 200] [--shard-size 100]
-        [--backend vllm|local] [--policy MODEL] [--n 8] [--max-new-tokens 1024]
-        [--gpu-memory-utilization 0.9] [--usd-per-hour 0.85]
+        [--backend vllm|local] [--policy MODEL] [--n 8] [--max-new-tokens 1536]
+        [--gpu-memory-utilization 0.9] [--usd-per-hour PRICE]
 
 Writes sample records to <run-dir>/samples/shard-*.jsonl (rerun the same command to
 resume) and meta.json, then prints throughput, truncation and no-answer rates, the
@@ -100,7 +100,7 @@ def main():
     ap.add_argument("--n", type=int, default=diff["n_samples"])
     ap.add_argument("--max-new-tokens", type=int, default=diff["max_new_tokens"])
     ap.add_argument("--gpu-memory-utilization", type=float, default=0.9)
-    ap.add_argument("--usd-per-hour", type=float, default=0.85, help="for the cost projection")
+    ap.add_argument("--usd-per-hour", type=float, default=0.85, help="GPU price, used only for the cost projection")
     ap.add_argument("--seed", type=int, default=cfg["seed"])
     args = ap.parse_args()
 

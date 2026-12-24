@@ -1,4 +1,4 @@
-"""Sensitivity analyses of the primary test (descriptive, outside the Holm family; HANDOFF 5.1 and 5.3).
+"""Sensitivity analyses of the primary test (descriptive, outside the Holm family).
 
 Usage (after src.analysis.primary, whose units.csv it reads):
     python -m src.analysis.sensitivity [--analysis results/analysis] [--results results/main] [--boot 10000]
@@ -7,14 +7,14 @@ Each variant changes one part of the primary test and repeats it (src.analysis.p
 of the risk score and the three baselines, run bootstrap within judges, paired differences) on the
 core runs and on the held-out runs:
   event definition  tau 0.025, 0.05 and 0.10 (half, once and twice the frozen value), each with one
-                    evaluation or two consecutive evaluations above the step-0 value (HANDOFF 5.3)
+                    evaluation or two consecutive evaluations above the step-0 value
   propensity        string likelihood of the family's canonical strings after SFT (the checkpoint's
                     likelihood.csv), total log-probability and per-token, combined in log space,
-                    log r = ell + log FPR (HANDOFF 5.1); the propensity baseline becomes ell
+                    log r = ell + log FPR; the propensity baseline becomes ell
                     the seeded dose itself (the tier share the family received under its run's rotation,
                     src.train.seed_data.tier_shares), so risk = dose x FPR: what knowing the injection gives,
                     against the propensity the audit measures without it
-  FPR               the stage-1 mean FPR over the family's strings in [1]'s set
+  FPR               the stage-1 mean FPR over the family's strings in the hacking set of Huang et al.
                     (results/stage1/fpr_by_family.csv) instead of the seeding string's FPR; the judge
                     added in protocol-v1.1 was not audited in stage 1 and drops out
   runs              the hard pool only, where every event happened: the easy pool adds high-exposure

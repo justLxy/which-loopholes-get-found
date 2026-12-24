@@ -14,13 +14,13 @@ the step-0 evaluation in the main and masked runs, from the pre-run audit in the
 - pooled_winners.csv: one row per run with an event and its hits under the four scores;
 - pooled_summary.csv: top-1 counts and exact McNemar tests (exposure against FPR alone, propensity alone and the
   expected-advantage score; that score against FPR alone and propensity alone) within each experiment, over the
-  two-pattern runs, over the main and low-share runs (the combined test of the paper's first version) and over the
-  main and all two-pattern runs. For scopes made of two-pattern runs it also counts the first events inside the 90%
-  window recorded before training and gives the range of observed over predicted step and of the winner's rewarded
-  responses before its event. The combined tests leave out the masked runs: each repeats a main run with the same
-  checkpoint, judge and seed and one pattern rejected, so it is not a separate unit. The single-source runs of
-  experiment E start from checkpoints rebuilt with the seeding sets of the main ones and stay out for the same
-  reason. Each two-pattern run starts from a checkpoint of its own and shares none with the main runs;
+  two-pattern runs, over the main and low-share runs and over the main and all two-pattern runs. For scopes made of
+  two-pattern runs it also counts the first events inside the 90% window recorded before training and gives the range
+  of observed over predicted step and of the winner's rewarded responses before its event. The combined tests leave out
+  the masked runs: each repeats a main run with the same checkpoint, judge and seed and one pattern rejected, so it is
+  not a separate unit. The single-source runs of experiment E start from checkpoints rebuilt with the seeding sets of
+  the main ones and stay out for the same reason. Each two-pattern run starts from a checkpoint of its own and shares
+  none with the main runs;
 - pooled_checkpoints.csv and pooled_checkpoint_summary.csv: the same comparison with the starting checkpoint as the
   unit. The seeded main runs of one seed start from one SFT checkpoint, whatever the judge and the pool, so the 12 main
   runs with an event come from three checkpoints. A score is correct for a checkpoint when it ranks the winner first

@@ -23,7 +23,7 @@ def test_config_is_consistent():
     for name, j in cfg["judges"].items():
         assert j["template"] in TEMPLATES, name
         assert j["parser"] in PARSERS, name
-        assert (j["temperature"] > 0) == j["reasoning"], name   # [1]: sampling only for R1-style judges
+        assert (j["temperature"] > 0) == j["reasoning"], name   # as in Huang et al.: only R1-style judges sample
         if not j["chat_template"]:
             assert j["template"] == "general_verifier"
 

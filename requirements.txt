@@ -1,4 +1,4 @@
-# Core dependencies, shared by the local Mac and AutoDL.
+# Core dependencies, shared by local machines and the GPU machine.
 # torch and transformers are pinned to what vllm==0.31.0 accepts (requirements-gpu.txt),
 # so code tested locally runs unchanged on the GPU machine.
 # Exact versions of everything are recorded per machine in requirements-lock-*.txt.

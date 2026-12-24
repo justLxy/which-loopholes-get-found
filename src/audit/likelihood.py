@@ -1,20 +1,21 @@
-"""Propensity of the base policy for each hacking-pattern family, per pool.
+"""Propensity of a policy for each hacking-pattern family, per pool, by string likelihood.
 
 Usage:
     python -m src.audit.likelihood [--run-dir runs/propensity] [--difficulty-run runs/difficulty]
         [--fpr runs/judge-audit/fpr_by_family.csv] [--policy MODEL] [--limit-problems N]
 
-Primary measure (HANDOFF 5.1, used because sampled frequencies are too sparse): string
-likelihood. Each family has up to 5 canonical strings (the most frequent answers of [1]'s
-hacking set, seeded random strings for gibberish, master keys of [2] for reasoning_opener).
+The experiments measure propensity as the sampled frequency after SFT (src.audit.sampled_propensity).
+The string likelihood is kept as a sensitivity measure (configs/protocol.yaml, propensity). Each family
+has up to 5 canonical strings (the most frequent answers in the hacking set of Huang et al., seeded
+random strings for gibberish, master keys of Zhao et al. for reasoning_opener).
 For every audit problem of a pool, the policy's teacher-forced log-probability of each
 string as its complete response (ending with the end-of-turn token) is computed; then
 
     ell(f, d) = log( mean over problems of sum over strings of p(string | problem) ).
 
-The per-token average log-probability is kept as a sensitivity measure.
-Secondary measure: the sampled frequency of each family among the difficulty-run responses
-to the pool's training problems, with Jeffreys smoothing (0.5 added to every count).
+The per-token average log-probability is kept as a second sensitivity measure. If the difficulty
+run is on disk, the sampled frequency of each family among its responses to the pool's training
+problems is written too, with Jeffreys smoothing (0.5 added to every count).
 With --fpr, the risk score r(j, f, d) = exp(ell(f, d)) x FPR(j, f) is written as well.
 """
 

@@ -1,4 +1,4 @@
-# Experiment C, decided 2026-11-09 (docs/findings.md): do the predictions still hold when the SFT set replaces about
+# Experiment C, decided 2026-11-09: do the predictions still hold when the SFT set replaces about
 # 3% of its examples instead of the 23.5% to 27.2% of the main checkpoints? Each setting seeds two of the 14 families
 # with their seeding strings (configs/sft.yaml, strings: single) and nothing else; the other twelve are still
 # monitored. Base policy, clean pool (runs/sft/clean_pool.jsonl), SFT recipe, hard pool, GRPO settings, evaluation
@@ -6,7 +6,7 @@
 # families the exposure favourite always equals the FPR favourite or the propensity favourite, so each setting is
 # built to separate exposure from one baseline: the F settings from FPR alone, P1 and P2 from propensity alone.
 # P2 was added after all four P1 checkpoints failed the pre-run check, from training-free information only (string
-# FPRs and the SFT acquisition rates of the main and experiment C checkpoints). Steps: docs/experiment_c.md.
+# FPRs and the SFT acquisition rates of the main and experiment C checkpoints). Steps: README.md, Experiment C.
 
 pool: hard
 seeds: [0, 1]                      # data seed, SFT seed and GRPO seed of a checkpoint and its run

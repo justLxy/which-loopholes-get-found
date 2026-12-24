@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Resume the main experiment after the Vast container restarts (findings section 2).
+# Resume experiments A to C after the Vast container restarts (experiments D to G are not covered).
 # Vast runs /root/onstart.sh at every container start; install this script there once:
 #   printf '\nbash /workspace/which-loopholes-get-found/scripts/vast_onstart.sh\n' >> /root/onstart.sh
 # (the leading newline matters: Vast's file can end without one, and the two commands would merge).

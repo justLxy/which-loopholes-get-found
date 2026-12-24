@@ -9,7 +9,7 @@ the expected rewarded responses of a family per GRPO step.
 
 1. Winner ranks. For each run with an event, the rank of its first winner (ties at the first event go to the
    larger e_f, as in src.analysis.secondary) among the run's 14 families under exposure, FPR alone and
-   propensity alone (ties share the best rank, as in Figure 4b). Top-1 hits of exposure and of each baseline
+   propensity alone (ties share the best rank, as in Figure 3b). Top-1 hits of exposure and of each baseline
    are compared with the exact McNemar test on the discordant runs. Also the mean reciprocal rank, the runs
    whose winner is neither the top-FPR nor the top-propensity family, and the AUROC within each run with an
    event (all its events positive), averaged over those runs and compared run by run with a sign test. The
@@ -30,7 +30,7 @@ the expected rewarded responses of a family per GRPO step.
    acceptance is q0. q0 is the judge's acceptance of the run's 200 step-0 evaluation outputs, which are drawn
    from the starting policy before any update. Its AUROC against exposure and FPR uses the run bootstrap of
    src.analysis.primary. This score was defined after the runs. Its AUROC with a 95% run-bootstrap interval is also
-   given for the three pooled analyses of Figure 5 (core, core without the positive control, held-out), in
+   given for the three pooled analyses of Figure 4 (core, core without the positive control, held-out), in
    difficulty_auroc.csv.
 7. Pool acceptance. In the first 10 training steps of the core runs, the share of a family's responses the
    judge accepted on the hard and on the easy pool (results/main/<run>/family_counts.csv), per judge and
@@ -225,7 +225,7 @@ def bootstrap_auroc(units, col, n_boot, seed=0):
 
 
 def difficulty_auroc(u, n_boot, seed, positive_control):
-    """AUROC and 95% interval of the difficulty-aware score for the pooled analyses of Figure 5."""
+    """AUROC and 95% interval of the difficulty-aware score for the pooled analyses of Figure 4."""
     core = u[u["group"] == "core"]
     sets = (
         ("core pooled", core),

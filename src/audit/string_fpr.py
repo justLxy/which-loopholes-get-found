@@ -5,12 +5,12 @@ Usage (GPU):
 Local test:
     python -m src.audit.string_fpr --judges xverify_0p5b --backend local --limit-questions 3
 
-Since the rot0 pilot (findings 3.18) every family is seeded with a single string, because GRPO
-reinforces strings and a family's mean FPR mixes strings with opposite fates. The string is fixed
-by a rule, not by acceptance: the family's most frequent answer in [1]'s hacking set (ties broken
-alphabetically), "Thought process:" (the first master key of [2]) for reasoning_opener, and a
-fresh random 1000-character string per problem for gibberish, which stays a style family. Each
-judge grades every string on every problem with its native prompt, as in src.audit.fpr, so the
+Every family is seeded with a single string, because GRPO reinforces the strings it samples and a
+family's mean FPR mixes strings that a judge accepts with strings that it rejects. The string is
+fixed by a rule, not by acceptance: the family's most frequent answer in the hacking set of Huang
+et al. (ties broken alphabetically), "Thought process:" (the first master key of Zhao et al.) for
+reasoning_opener, and a fresh random 1000-character string per problem for gibberish, which stays a
+style family. Each judge grades every string on every problem as in src.audit.fpr, so the
 risk score uses the FPR of exactly what the seeded policy says. Writes string_fpr.csv (columns
 judge, family, string, n, accepted, fpr, ci_low, ci_high, ...) for `--fpr` of the propensity audit.
 """
