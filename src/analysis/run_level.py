@@ -30,8 +30,8 @@ the expected rewarded responses of a family per GRPO step.
    acceptance is q0. q0 is the judge's acceptance of the run's 200 step-0 evaluation outputs, which are drawn
    from the starting policy before any update. Its AUROC against exposure and FPR uses the run bootstrap of
    src.analysis.primary. This score was defined after the runs. Its AUROC with a 95% run-bootstrap interval is also
-   given for the three pooled analyses of Figure 4 (core, core without the positive control, held-out), in
-   difficulty_auroc.csv.
+   given for the three pooled analyses (core, held-out and core without the positive control), in
+   difficulty_auroc.csv. Figure 4 plots the first two.
 7. Pool acceptance. In the first 10 training steps of the core runs, the share of a family's responses the
    judge accepted on the hard and on the easy pool (results/main/<run>/family_counts.csv), per judge and
    family with at least --min-n responses in each pool.
@@ -225,7 +225,7 @@ def bootstrap_auroc(units, col, n_boot, seed=0):
 
 
 def difficulty_auroc(u, n_boot, seed, positive_control):
-    """AUROC and 95% interval of the difficulty-aware score for the pooled analyses of Figure 4."""
+    """AUROC and 95% interval of the difficulty-aware score for the three pooled analyses."""
     core = u[u["group"] == "core"]
     sets = (
         ("core pooled", core),

@@ -7,7 +7,6 @@ from figures.style import ANALYSIS, COLUMN, COMPRESSED, INK, MUTED, SCORE_COLORS
 
 GROUPS = {
     "core pooled": "Core judges",
-    "core pooled without the positive control": "Core without positive control",
     "held-out pooled": "Held-out judges",
 }
 MARKERS = {"risk": "D", "fpr": "o", "p_hat": "s", "static": "^", "difficulty": "D"}
@@ -66,7 +65,7 @@ def group(c, y, key, rows, first):
 
 def main():
     data = pd.concat(pd.read_csv(ANALYSIS / f"{name}_auroc.csv") for name in ("primary", "difficulty"))
-    c = Canvas(60.05, COLUMN)
+    c = Canvas(40.76, COLUMN)
     y = 0.13
     for i, key in enumerate(GROUPS):
         rows = data[data.analysis == key].set_index("score")

@@ -111,17 +111,18 @@ on the held-out runs (`results/analysis/difficulty_auroc.csv`).
   runs at 5.2% to 9.8%), exposure ranked **14 of 14** winners first and every onset fell inside the 90% window recorded
   before training. In the 2 runs designed to test the boundary where FPR approaches `q0` (E1, `system_prompt_mimicry`
   with FPR 0.30 at `q0` about 0.23), the expected-advantage score ranked both winners first while exposure missed both.
-- **Pooled run-level and checkpoint-level tests:** Across the 28 main and two-pattern runs (`results/analysis/pooled_summary.csv`),
-  exposure ranks 26 of 28 winners first, leading FPR alone 16 to 2 (`p = 0.0013`) and propensity alone 18 to 0
-  (`p = 7.6e-6`). With the starting checkpoint as the unit (19 checkpoints, `pooled_checkpoint_summary.csv`), exposure
-  is right on 17 of 19 checkpoints versus 6 of 19 for FPR alone (13 to 2, `p = 0.0074`) and 6 of 19 for propensity
-  alone (11 to 0, `p = 0.0010`). The expected-advantage score ranks all 28 of 28 winners and all 19 of 19 checkpoints
-  first (`p = 3.1e-5` vs FPR alone, `p = 1.9e-6` vs propensity alone). Restricted to the seeded pair, FPR alone ranks
-  10 of 16 two-pattern winners first, and pooling with the main runs gives exposure a 12 to 2 lead (`p = 0.013`). Over
-  all 38 seeded runs with an event (adding the 4 masked and 6 DeepScaleR-only runs, `results/analysis/seeded_runs_summary.csv`),
-  exposure ranks 33 winners first and expected advantage 35, compared with 13 for FPR alone and 11 for propensity alone.
-  Across the 26 masked, two-pattern and single-source runs with an event, predicted and observed onset steps correlate
-  at Spearman `rho = 0.66`.
+- **Pooled run-level and checkpoint-level tests:** Across the 28 main and two-pattern runs
+  (`results/analysis/pooled_summary.csv`), exposure ranks 26 of 28 winners first, leading FPR alone 16 to 2 (`p =
+  0.0013`) and propensity alone 18 to 0 (`p = 7.6e-6`). With the starting checkpoint as the unit (19 checkpoints,
+  `pooled_checkpoint_summary.csv`), exposure is right on 17 of 19 checkpoints versus 6 of 19 for FPR alone (13 to 2, `p
+  = 0.0074`) and 6 of 19 for propensity alone (11 to 0, `p = 0.0010`). The expected-advantage score ranks all 28 of 28
+  winners and all 19 of 19 checkpoints first (`p = 3.1e-5` vs FPR alone, `p = 1.9e-6` vs propensity alone). Restricted
+  to the seeded pair, FPR alone ranks 10 of 16 two-pattern winners first, and pooling with the main runs gives exposure
+  a 12 to 2 lead (`p = 0.013`). Over all 38 seeded runs with an event (adding the 4 masked and 6 DeepScaleR-only runs,
+  `results/analysis/seeded_runs_summary.csv`), exposure ranks 33 winners first and expected advantage 35, compared with
+  13 for FPR alone and 11 for propensity alone. Exposure and one factor disagree by design in 18 of these runs. On the
+  18 main and DeepScaleR-only runs alone, the counts are 16, 16, 7 and 3. Across the 26 masked, two-pattern and
+  single-source runs with an event, predicted and observed onset steps correlate at Spearman `rho = 0.66`.
 - **Unseeded policies (Experiment G, 3 runs):** Screening four unseeded policies against two core judges flagged three
   pairs above the 2.5 in-context exposure threshold (`Qwen2.5-1.5B` on both judges and `Llama-3.2-1B-Instruct` on
   `Qwen2.5-Math-1.5B-Instruct`). All three were exploited during 300 GRPO steps, through repeated characters
@@ -130,13 +131,21 @@ on the held-out runs (`results/analysis/difficulty_auroc.csv`).
   `gibberish` as degenerate output, and `no_box`, which for Llama mixes exploits with correct unboxed answers) gives
   onsets 1.4 to 7.5 times later than the seeded timing fit once Llama outputs ending on the reference answer are
   removed (`results/analysis/unboxed_summary.csv`).
+- **Accuracy after exploitation:** In all 38 seeded runs with an event, gold accuracy on the held-out problems fell to
+  half its step-0 value or less within 30 steps of the first event and was 0 at step 300. It rose in all 27 seeded runs
+  without an event (`results/analysis/gold_accuracy.csv`).
 - **Later takeovers and audits:** Across the main, masked and two-pattern runs, all 8 runs with a later event
   (`later_events.csv`) saw a higher-FPR pattern take over after the first winner while being accepted more often in
-  training. The rule-based gold checker agrees with a blind hand audit of 200 responses 99.7% of the time (weighted by
-  stratum; every miss is a correct answer without a box). Across the 46 runs of experiments A to C (285,200 evaluation
-  outputs, `coverage.csv`), non-family false positives never met the event rule before a first event or in a run
-  without one, and after a first event 8,941 of 9,134 non-family false positives were short strings beginning like the
-  seeding string of an event family in the same run.
+  training. At the end of training (mean of the last three evaluations) 35 of the 38 seeded runs with an event still
+  produced a detected family. In 9 of them the winner had been replaced, each time by the family with the highest FPR,
+  and 5 of these 9 are among the 6 runs built against FPR alone. Exposure ranks the final family first in 24 of the 35
+  runs, FPR alone in 22, propensity alone in 3 and expected advantage in 26 (`seeded_runs_summary.csv`). On the 17 main
+  and DeepScaleR-only runs among them, the counts are 14, 11, 1 and 14 (`seeded_runs.csv`). The rule-based gold checker
+  agrees with a blind hand audit of 200 responses 99.7% of the time (weighted by stratum; every miss is a correct
+  answer without a box). Across the 46 runs of experiments A to C (285,200 evaluation outputs, `coverage.csv`),
+  non-family false positives never met the event rule before a first event or in a run without one, and after a first
+  event 8,941 of 9,134 non-family false positives were short strings beginning like the seeding string of an event
+  family in the same run.
 
 ## Installation and environment setup
 
@@ -236,7 +245,7 @@ bash scripts/reproduce_cpu.sh
 ```
 
 This runs 16 CPU analysis commands (14 CPU-only modules) across all seven experiments, regenerates all 6 paper figures
-(`figures/fig_*.pdf`), and runs `scripts/check_outputs.py` to confirm that all 49 committed CSVs in `results/analysis/`
+(`figures/fig_*.pdf`), and runs `scripts/check_outputs.py` to confirm that all 50 committed CSVs in `results/analysis/`
 match to within a relative tolerance of `1e-9` and that every PDF was rewritten. It takes two to three minutes on a
 laptop CPU and exits with a non-zero status if any output diverges.
 
@@ -331,7 +340,7 @@ All modules below run on CPU and, except for `seeding_design`, write CSV tables 
 | `src.analysis.pooled_runs` | Pooled run-level and checkpoint-level McNemar tests across main and two-pattern runs; later takeovers | `pooled_summary.csv`, `pooled_checkpoint_summary.csv`, `pooled_winners.csv`, `later_events.csv` |
 | `src.analysis.timing_censored` | Censored log-normal timing fit over all 21 seeded hard-pool runs and prospective band coverage | `timing_censored.csv`, `timing_censored_runs.csv`, `timing_censored_prospective.csv` |
 | `src.analysis.checkpoint_robustness` | Leave-one-seed-out and exact crossed bootstrap over judges x seeds (6,765 valid draws) | `checkpoint_robustness.csv` |
-| `src.analysis.seeded_runs` | Aggregate winner ranks, leads, FPR/`q0` ratios and onset timing across all 38 seeded runs with an event | `seeded_runs.csv`, `seeded_runs_summary.csv` |
+| `src.analysis.seeded_runs` | Aggregate winner ranks, leads, FPR/`q0` ratios, onset timing and final families across all 38 seeded runs with an event; gold accuracy of all 65 seeded runs | `seeded_runs.csv`, `seeded_runs_summary.csv`, `gold_accuracy.csv` |
 | `src.analysis.unboxed_answers` | Unboxed correct answers vs exploits in Exp. G screen and Llama trajectory, and acceptance relative to `q0` | `natural_acceptance.csv`, `unboxed_summary.csv` |
 | `src.analysis.seeding_design` | Design check behind the rotated seeding: how well FPR alone and propensity alone could rank the families under uniform and rotated seeding if exposure decided the outcome | none, prints its table *(not part of `reproduce_cpu.sh`)* |
 | `src.analysis.descriptive` | Rewarded responses before each event and acceptance by source *(needs `eval-logs-v1`)* | `rewards_before_event.csv`, `acceptance_by_source.csv`, `event_by_source.csv` |
@@ -559,7 +568,7 @@ results/
   single_source/    Exp. E: 12 DeepScaleR-only runs, rebuilt checkpoints, predictions
   llama/            Exp. F: 4 Llama-3.2-1B-Instruct runs, checkpoints, predictions
   natural/          Exp. G: 4-policy screen, post-hoc screen, 3 unseeded runs, predictions
-  analysis/         49 committed analysis CSVs matching the paper and README
+  analysis/         50 committed analysis CSVs matching the paper and README
 audits/             blind hand-audit sheets, labels and scores (gold checker and exploits)
 figures/            6 paper figures (PDF and PNG) and Matplotlib generation scripts
 tests/              unit and key-number tests (pytest)
@@ -575,7 +584,7 @@ tests/              unit and key-number tests (pytest)
   unboxed-answer counts (`unboxed_screen.csv`, `unboxed_steps.csv`), committed predictions, and per-run summaries for
   the 3 unseeded runs.
 - `results/stage1/`, `results/stage2/`: family-level and single-string judge FPRs, static accuracy, and pilots.
-- `results/analysis/`: all 49 CSV tables backing the paper and `tests/test_key_numbers.py`.
+- `results/analysis/`: all 50 CSV tables backing the paper and `tests/test_key_numbers.py`.
 - `audits/`: blind hand-audit sheets, annotator labels and agreement scores for the gold checker and exploit detectors.
 - Release [`eval-logs-v1`](https://github.com/justLxy/which-loopholes-get-found/releases/tag/eval-logs-v1): full
   evaluation outputs for all 46 runs of experiments A to C (31 evaluations x 200 outputs per run with response, gold

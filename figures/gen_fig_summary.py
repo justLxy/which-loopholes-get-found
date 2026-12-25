@@ -57,19 +57,22 @@ def panel_design(c):
 
 
 def panel_ranks(c):
-    winners = pd.read_csv(ANALYSIS / "run_level_winners.csv")
-    n = len(winners)
+    runs = pd.read_csv(ANALYSIS / "seeded_runs.csv")
+    main_runs = runs[runs["set"] == "main"]
     c.text(110.45, 2.24, "(b)  Winner ranked first", 9, bold=True)
-    c.text(110.55, 5.62, f"{n} main runs with an event", 7.55, MUTED)
+    c.text(110.55, 5.9, "With an event", 7.35, MUTED)
+    columns = [(130.6, f"{len(main_runs)} main", main_runs), (146.4, f"{len(runs)} seeded", runs)]
+    for left, label, _ in columns:
+        c.text(left + 13, 5.9, label, 7.35, MUTED, ha="right")
     for i, score in enumerate(("risk", "fpr", "p_hat")):
-        rank = "rank_exposure" if score == "risk" else f"rank_{score}"
-        hits = winners[rank].eq(1).sum()
-        y = 9.6 + 4.63 * i
+        y = 9.75 + 4.6 * i
         color = ACCENT if i == 0 else INK
         c.text(110.55, y, SCORE_LABELS[score], 7.55, color, i == 0)
-        c.box(130.2, 150.2, y - 1.3, y + 1.3, "#EEF0F2")
-        c.box(130.2, 130.2 + hits * 20 / n, y - 1.3, y + 1.3, SCORE_COLORS[score])
-        c.text(159.4, y, f"{hits}/{n}", 9.3 if i == 0 else 8.1, color, i == 0, "right")
+        for left, _, t in columns:
+            hits = int(t["hit_exposure" if score == "risk" else f"hit_{score}"].sum())
+            c.box(left, left + 9, y - 1.3, y + 1.3, "#EEF0F2")
+            c.box(left, left + 9 * hits / len(t), y - 1.3, y + 1.3, SCORE_COLORS[score])
+            c.text(left + 13, y, hits, 9.3 if i == 0 else 8.1, color, i == 0, "right")
 
 
 def seed_header(c, seed, rows, highest_fpr):

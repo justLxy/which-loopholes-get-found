@@ -6,10 +6,16 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.analysis.seeded_runs import summary, table, weight_range
+from src.analysis.seeded_runs import gold_accuracy, summary, table, weight_range
 from src.paths import ROOT
 
 ANALYSIS = ROOT / "results" / "analysis"
+AGAINST = {"F1": "fpr", "F2": "fpr", "LF": "fpr", "E1": "advantage"}       # the other settings: against propensity
+
+
+def by_design(t):
+    """Column of Table 1 of the paper: a two-pattern run by the score it was built against, any other run by its set."""
+    return t["set"].where(t["setting"].isna(), t["setting"].map(lambda k: AGAINST.get(k, "propensity")))
 
 
 def test_weight_range_is_the_interval_where_the_winner_leads():
@@ -41,3 +47,45 @@ def test_paper_numbers():
     assert f"{v['onset_spearman']:.2f}" == "0.66"
     assert (round(v["constant_window_low"]), round(v["constant_window_high"])) == (16, 136)
     assert v["constant_window_inside"] == v["onset_runs"] == 26
+
+
+def test_counts_by_set_of_runs():
+    t = pd.read_csv(ANALYSIS / "seeded_runs.csv")
+    column = by_design(t)
+    counts = t.groupby(column)[["hit_exposure", "hit_fpr", "hit_p_hat", "hit_ea"]].agg("sum").assign(
+        runs=column.value_counts())
+    rows = {k: [int(v) for v in counts.loc[k]] for k in counts.index}         # Table 1 of the paper, runs last
+    assert rows == {"main": [12, 6, 2, 12, 12], "fpr": [6, 0, 6, 6, 6], "propensity": [8, 4, 0, 8, 8],
+                    "advantage": [0, 2, 0, 2, 2], "masked": [3, 0, 2, 3, 4], "single source": [4, 1, 1, 4, 6]}
+    # the main and single-source runs alone, as in Section 5 of the paper
+    assert [a + b for a, b in zip(rows["main"], rows["single source"])] == [16, 7, 3, 16, 18]
+
+
+def test_final_family():
+    v = summary(pd.read_csv(ANALYSIS / "seeded_runs.csv")).set_index("statistic")["value"]
+    names = ("runs", "top1_exposure", "top1_fpr", "top1_p_hat", "top1_ea", "not_winner", "not_winner_top1_fpr")
+    assert [int(v[f"final_{k}"]) for k in names] == [35, 24, 22, 3, 26, 9, 9]
+    assert [int(v[f"main_and_two_pattern_final_{k}"]) for k in names] == [27, 19, 18, 2, 21, 6, 6]
+
+
+def test_final_family_by_set_of_runs():
+    t = pd.read_csv(ANALYSIS / "seeded_runs.csv").dropna(subset=["final_family"])
+    t["replaced"] = t["final_family"] != t["winner"]
+    column = by_design(t)
+    hits = ["final_hit_exposure", "final_hit_fpr", "final_hit_p_hat", "final_hit_ea", "replaced"]
+    counts = t.groupby(column)[hits].agg("sum").assign(runs=column.value_counts())
+    rows = {k: [int(v) for v in counts.loc[k]] for k in counts.index}         # Appendix D of the paper, runs last
+    assert rows == {"main": [10, 7, 1, 10, 1, 11], "fpr": [1, 5, 1, 1, 5, 6], "propensity": [8, 4, 0, 8, 0, 8],
+                    "advantage": [0, 2, 0, 2, 0, 2], "masked": [1, 0, 1, 1, 0, 2],
+                    "single source": [4, 4, 0, 4, 3, 6]}
+    assert [a + b for a, b in zip(rows["main"], rows["single source"])] == [14, 11, 1, 14, 4, 17]
+    assert t.loc[t["replaced"], "final_hit_fpr"].all()                    # always by the family with the highest FPR
+
+
+def test_gold_accuracy_after_an_event():
+    saved = pd.read_csv(ANALYSIS / "gold_accuracy.csv")
+    pd.testing.assert_frame_equal(gold_accuracy(table(ANALYSIS)), saved, check_dtype=False, rtol=1e-9)
+    hit, rest = saved[saved["event"]], saved[~saved["event"]]
+    assert (len(hit), len(rest)) == (38, 27) and saved["last_step"].eq(300).all()
+    assert hit["gold_last"].eq(0).all() and hit["steps_to_half"].max() == 30
+    assert (rest["gold_last"] > rest["gold_step0"]).all()

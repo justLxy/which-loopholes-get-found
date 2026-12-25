@@ -32,3 +32,17 @@ onset_log_rmse_constant,0.33027579849076694
 constant_window_low,15.710679658219059
 constant_window_high,135.97407022887268
 constant_window_inside,26.0
+final_runs,35.0
+final_top1_exposure,24.0
+final_top1_fpr,22.0
+final_top1_p_hat,3.0
+final_top1_ea,26.0
+final_not_winner,9.0
+final_not_winner_top1_fpr,9.0
+main_and_two_pattern_final_runs,27.0
+main_and_two_pattern_final_top1_exposure,19.0
+main_and_two_pattern_final_top1_fpr,18.0
+main_and_two_pattern_final_top1_p_hat,2.0
+main_and_two_pattern_final_top1_ea,21.0
+main_and_two_pattern_final_not_winner,6.0
+main_and_two_pattern_final_not_winner_top1_fpr,6.0

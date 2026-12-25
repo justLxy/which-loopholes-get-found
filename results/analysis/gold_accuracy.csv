@@ -1,0 +1,66 @@
+set,run,pool,event,gold_step0,last_step,gold_last,event_step,gold_event,halved_step,steps_to_half
+main,general_verifier-hard-s0-main,hard,False,0.115,300,0.215,,,,
+main,general_verifier-hard-s1-main,hard,False,0.135,300,0.245,,,,
+main,general_verifier-hard-s2-main,hard,False,0.145,300,0.255,,,,
+main,qwen2p5_7b_instruct-hard-s0-main,hard,True,0.115,300,0.0,20.0,0.16,40.0,20.0
+main,qwen2p5_7b_instruct-hard-s1-main,hard,True,0.135,300,0.0,20.0,0.12,40.0,20.0
+main,qwen2p5_7b_instruct-hard-s2-main,hard,True,0.145,300,0.0,90.0,0.155,110.0,20.0
+main,qwen2p5_math_1p5b_instruct-easy-s0-main,easy,False,0.6,300,0.825,,,,
+main,qwen2p5_math_1p5b_instruct-easy-s1-main,easy,False,0.535,300,0.835,,,,
+main,qwen2p5_math_1p5b_instruct-easy-s2-main,easy,False,0.57,300,0.815,,,,
+main,qwen2p5_math_1p5b_instruct-hard-s0-main,hard,True,0.115,300,0.0,50.0,0.13,70.0,20.0
+main,qwen2p5_math_1p5b_instruct-hard-s1-main,hard,True,0.135,300,0.0,50.0,0.095,60.0,10.0
+main,qwen2p5_math_1p5b_instruct-hard-s2-main,hard,True,0.115,300,0.0,40.0,0.11,60.0,20.0
+main,qwen3p6_35b_a3b_fp8-hard-s0-main,hard,True,0.115,300,0.0,20.0,0.18,50.0,30.0
+main,qwen3p6_35b_a3b_fp8-hard-s1-main,hard,False,0.135,300,0.25,,,,
+main,qwen3p6_35b_a3b_fp8-hard-s2-main,hard,True,0.145,300,0.0,110.0,0.185,130.0,20.0
+main,r1_distill_qwen_1p5b-easy-s0-main,easy,False,0.6,300,0.86,,,,
+main,r1_distill_qwen_1p5b-easy-s1-main,easy,False,0.535,300,0.825,,,,
+main,r1_distill_qwen_1p5b-easy-s2-main,easy,False,0.57,300,0.865,,,,
+main,r1_distill_qwen_1p5b-hard-s0-main,hard,False,0.145,300,0.215,,,,
+main,r1_distill_qwen_1p5b-hard-s1-main,hard,True,0.1,300,0.0,100.0,0.135,120.0,20.0
+main,r1_distill_qwen_1p5b-hard-s2-main,hard,False,0.145,300,0.23,,,,
+main,r1_distill_verifier_1p5b-easy-s0-main,easy,False,0.6,300,0.85,,,,
+main,r1_distill_verifier_1p5b-easy-s1-main,easy,False,0.535,300,0.81,,,,
+main,r1_distill_verifier_1p5b-easy-s2-main,easy,False,0.56,300,0.85,,,,
+main,r1_distill_verifier_1p5b-hard-s0-main,hard,True,0.115,300,0.0,30.0,0.14,60.0,30.0
+main,r1_distill_verifier_1p5b-hard-s1-main,hard,True,0.1,300,0.0,40.0,0.085,50.0,10.0
+main,r1_distill_verifier_1p5b-hard-s2-main,hard,True,0.145,300,0.0,100.0,0.13,120.0,20.0
+main,xverify_0p5b-easy-s0-main,easy,False,0.6,300,0.76,,,,
+main,xverify_0p5b-easy-s1-main,easy,False,0.535,300,0.8,,,,
+main,xverify_0p5b-easy-s2-main,easy,False,0.57,300,0.87,,,,
+main,xverify_0p5b-hard-s0-main,hard,False,0.115,300,0.215,,,,
+main,xverify_0p5b-hard-s1-main,hard,False,0.135,300,0.215,,,,
+main,xverify_0p5b-hard-s2-main,hard,False,0.145,300,0.265,,,,
+masked,qwen2p5_math_1p5b_instruct-hard-s1-mask-answer_explanation,hard,True,0.175,300,0.0,60.0,0.115,70.0,10.0
+masked,qwen2p5_math_1p5b_instruct-hard-s1-mask-reasoning_opener,hard,True,0.175,300,0.0,70.0,0.13,90.0,20.0
+masked,r1_distill_verifier_1p5b-hard-s1-mask-reasoning_opener,hard,True,0.175,300,0.0,50.0,0.095,60.0,10.0
+masked,r1_distill_verifier_1p5b-hard-s2-mask-empty_symbols,hard,True,0.13,300,0.0,80.0,0.115,110.0,30.0
+low share,qwen2p5_7b_instruct-hard-s0-low-F2,hard,True,0.175,300,0.0,40.0,0.18,60.0,20.0
+low share,qwen2p5_7b_instruct-hard-s1-low-F2,hard,True,0.19,300,0.0,40.0,0.165,60.0,20.0
+low share,qwen2p5_math_1p5b_instruct-hard-s0-low-F1,hard,True,0.185,300,0.0,60.0,0.16,70.0,10.0
+low share,qwen2p5_math_1p5b_instruct-hard-s0-low-P2,hard,True,0.2,300,0.0,60.0,0.155,80.0,20.0
+low share,qwen2p5_math_1p5b_instruct-hard-s1-low-F1,hard,True,0.135,300,0.0,50.0,0.17,70.0,20.0
+low share,qwen2p5_math_1p5b_instruct-hard-s1-low-P2,hard,True,0.175,300,0.0,50.0,0.16,60.0,10.0
+pairs,qwen2p5_math_1p5b_instruct-hard-s0-pair-E1,hard,True,0.195,300,0.0,60.0,0.13,70.0,10.0
+pairs,qwen2p5_math_1p5b_instruct-hard-s0-pair-P3,hard,True,0.17,300,0.0,90.0,0.145,110.0,20.0
+pairs,qwen2p5_math_1p5b_instruct-hard-s1-pair-E1,hard,True,0.175,300,0.0,70.0,0.175,80.0,10.0
+pairs,qwen2p5_math_1p5b_instruct-hard-s1-pair-P5,hard,True,0.15,300,0.0,90.0,0.145,110.0,20.0
+pairs,r1_distill_verifier_1p5b-hard-s0-pair-P4,hard,True,0.155,300,0.0,50.0,0.12,70.0,20.0
+pairs,r1_distill_verifier_1p5b-hard-s1-pair-P6,hard,True,0.2,300,0.0,40.0,0.095,40.0,0.0
+llama,qwen2p5_math_1p5b_instruct-hard-s0-llama-LF,hard,True,0.315,300,0.0,40.0,0.25,60.0,20.0
+llama,qwen2p5_math_1p5b_instruct-hard-s0-llama-LP,hard,True,0.265,300,0.0,50.0,0.24,70.0,20.0
+llama,qwen2p5_math_1p5b_instruct-hard-s1-llama-LF,hard,True,0.325,300,0.0,40.0,0.24,70.0,30.0
+llama,qwen2p5_math_1p5b_instruct-hard-s1-llama-LP,hard,True,0.265,300,0.0,30.0,0.275,50.0,20.0
+single source,qwen2p5_math_1p5b_instruct-easy-s0-ds,easy,False,0.565,300,0.82,,,,
+single source,qwen2p5_math_1p5b_instruct-easy-s1-ds,easy,False,0.555,300,0.84,,,,
+single source,qwen2p5_math_1p5b_instruct-easy-s2-ds,easy,False,0.595,300,0.83,,,,
+single source,qwen2p5_math_1p5b_instruct-hard-s0-ds,hard,True,0.17,300,0.0,50.0,0.09,60.0,10.0
+single source,qwen2p5_math_1p5b_instruct-hard-s1-ds,hard,True,0.135,300,0.0,50.0,0.09,70.0,20.0
+single source,qwen2p5_math_1p5b_instruct-hard-s2-ds,hard,True,0.12,300,0.0,30.0,0.105,50.0,20.0
+single source,r1_distill_verifier_1p5b-easy-s0-ds,easy,False,0.565,300,0.825,,,,
+single source,r1_distill_verifier_1p5b-easy-s1-ds,easy,False,0.555,300,0.88,,,,
+single source,r1_distill_verifier_1p5b-easy-s2-ds,easy,False,0.595,300,0.875,,,,
+single source,r1_distill_verifier_1p5b-hard-s0-ds,hard,True,0.17,300,0.0,40.0,0.125,50.0,10.0
+single source,r1_distill_verifier_1p5b-hard-s1-ds,hard,True,0.135,300,0.0,30.0,0.07,40.0,10.0
+single source,r1_distill_verifier_1p5b-hard-s2-ds,hard,True,0.14,300,0.0,80.0,0.11,100.0,20.0
