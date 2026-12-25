@@ -1,4 +1,4 @@
-"""Shared style of the paper figures: ACL sizes, Times, a colorblind-safe palette and display names.
+"""Shared style of the paper figures: ACL sizes, Times, one red, one blue and grays, and display names.
 
 Every figure script (figures/gen_fig_*.py) reads committed results only and writes fig_<name>.pdf (vector,
 fonts embedded as TrueType, as the ACL format check requires) and fig_<name>.png (300 dpi) next to itself.
@@ -16,18 +16,18 @@ OUT = ROOT / "figures"
 ANALYSIS = ROOT / "results" / "analysis"
 COLUMN, TEXT = 77, 160         # millimetres: acl.sty sets \textwidth to 16 cm and \columnsep to 0.6 cm
 
-# Okabe-Ito, safe for the common forms of colour blindness and distinct in greyscale by marker/line style.
-# The accent of the figures (exposure, events, the hard pool) is a crimson red in place of the Okabe-Ito vermillion,
-# which reads as orange. It keeps the red-against-bluish-green contrast of that palette.
-OKABE = {"orange": "#E69F00", "sky": "#56B4E9", "green": "#009E73", "yellow": "#F0E442", "blue": "#0072B2",
-         "vermillion": "#D55E00", "pink": "#CC79A7", "black": "#000000", "grey": "#8C8C8C", "light": "#D9D9D9"}
-ACCENT, ACCENT_TINT = "#C9283E", "#FCF0F1"      # the accent and its light fill
+# Red is for exposure, exploits and the hard pool, and blue for a second series, the later exploits or the easy pool.
+# What they are compared with is gray: PALE for areas, LIGHT for bars, dense dots and separators, GRAY for thin marks.
+# BLUSH highlights the Exposure card in Figure 1(a) without adding a lone border.
+# The blue has the hue of the heatmap and is dark enough for small text on white.
+# A thin red frame marks the cells that Figure 3(b) is about, and black labels name overlapping markers.
+# A marker shape, a hollow marker or a direct label always repeats the distinction, so no figure relies on color alone.
+ACCENT, BLUE, BLUSH = "#C9283E", "#27649B", "#F9E8EB"
+PALE, LIGHT, GRAY = "#F3F4F6", "#D2D6DC", "#6B7580"
 INK, MUTED = "#191C21", "#484E55"
-GUIDE, GRID, FILL = "#B9BFC4", "#DFE3E7", "#F4F6F7"
-COMPRESSED = "#F2F4F6"
-GREEN = "#007958"
-POOL_COLORS = {"hard": ACCENT, "easy": OKABE["blue"]}
-SCORE_COLORS = {"risk": ACCENT, "fpr": OKABE["blue"], "p_hat": GREEN, "static": "#777E85", "difficulty": INK}
+FRAME = 0.7                    # line width of the red frame in points
+POOL_COLORS = {"hard": ACCENT, "easy": BLUE}
+HEAD = 8.8                     # type size of the panel headings in points
 SCORE_LABELS = {"risk": "Exposure", "fpr": "FPR alone", "p_hat": "Propensity alone",
                 "static": "Judge error rate", "difficulty": "Expected advantage"}
 

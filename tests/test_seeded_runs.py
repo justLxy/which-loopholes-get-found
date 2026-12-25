@@ -14,7 +14,7 @@ AGAINST = {"F1": "fpr", "F2": "fpr", "LF": "fpr", "E1": "advantage"}       # the
 
 
 def by_design(t):
-    """Column of Table 1 of the paper: a two-pattern run by the score it was built against, any other run by its set."""
+    """Row of Table 1 of the paper: a two-pattern run by the score it was built against, any other run by its set."""
     return t["set"].where(t["setting"].isna(), t["setting"].map(lambda k: AGAINST.get(k, "propensity")))
 
 

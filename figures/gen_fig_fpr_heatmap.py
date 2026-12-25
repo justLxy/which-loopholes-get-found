@@ -36,13 +36,14 @@ def main():
     ax.set_yticks(np.arange(len(JUDGE_ORDER)), [JUDGE_NAMES[j] for j in JUDGE_ORDER])
     ax.axhline(len(CORE) - 0.5, color=MUTED, lw=0.75)
     canvas.text(149.25, 3.25, "FPR (%)", 7.35, bold=True)
-    for label, first, last in (("core", 0, len(CORE) - 1), ("held-out", len(CORE), len(JUDGE_ORDER) - 1)):
+    groups = [("core\njudges", 0, len(CORE) - 1), ("held-out\njudges", len(CORE), len(JUDGE_ORDER) - 1)]
+    for label, first, last in groups:
         x = len(cols) - 0.38                # a bracket right of the rows of each group, with its name beside it
         ax.plot([x, x], [first - 0.4, last + 0.4], color=MUTED, lw=0.6, clip_on=False)
         ax.text(x + 0.12, (first + last) / 2, label, va="center", ha="left", fontsize=7.2, color=MUTED)
     ax.set_xlim(-0.5, len(cols) - 0.5)
     ax.grid(False)
-    ax.tick_params(length=0, pad=2.4)
+    ax.tick_params(length=0, pad=2.4, colors="#31373E")
     for side in ("top", "right", "bottom", "left"):
         ax.spines[side].set_visible(False)
     canvas.save("fpr_heatmap")

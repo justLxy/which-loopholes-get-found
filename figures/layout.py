@@ -13,6 +13,11 @@ def major_ticks_only(ax):
     ax.yaxis.set_minor_locator(NullLocator())
 
 
+def mark(color, hollow=False, lw=0.8):
+    """Colors of a marker: hollow, or filled with a thin white edge that keeps overlapping markers apart."""
+    return dict(fc="white", ec=color, lw=lw) if hollow else dict(fc=color, ec="white", lw=0.4)
+
+
 class Canvas:
     """Use data coordinates inside axes and physical units for shared labels, keys and rules."""
 
@@ -26,8 +31,10 @@ class Canvas:
 
     def axes(self, x, y, width, height):
         ax = self.fig.add_axes([*self.xy(x, y + height), width / self.width, height / self.height])
-        ax.tick_params(pad=1.35, colors="#31373E")
-        ax.spines[["bottom", "left"]].set_color("#586169")
+        ax.tick_params(pad=1.35, colors=style.INK)
+        ax.spines[["bottom", "left"]].set_color(style.INK)
+        for axis in (ax.xaxis, ax.yaxis):
+            axis.label.set_color(style.INK)
         return ax
 
     def position(self, ax, x, y):
@@ -44,7 +51,7 @@ class Canvas:
                                       (bottom - top) / self.height, facecolor=fc, edgecolor=ec, lw=lw, ls=ls,
                                       transform=self.fig.transFigure, zorder=z))
 
-    def line(self, x1, y1, x2, y2, color=style.GUIDE, lw=0.5, ls="-", z=0):
+    def line(self, x1, y1, x2, y2, color=style.INK, lw=0.5, ls="-", z=0):
         self.fig.add_artist(Line2D(*zip(self.xy(x1, y1), self.xy(x2, y2)), transform=self.fig.transFigure,
                                    color=color, lw=lw, ls=ls, zorder=z, solid_capstyle="butt", dash_capstyle="butt"))
 
@@ -53,10 +60,11 @@ class Canvas:
                                             shrinkA=0, shrinkB=0, transform=self.fig.transFigure, color=color,
                                             lw=lw, linestyle=ls, zorder=1))
 
-    def marker(self, x, y, marker, color, size=4, ec=style.INK, lw=0.45):
+    def marker(self, x, y, marker, color, size=4, hollow=False, lw=0.8):
         u, v = self.xy(x, y)
+        face, edge, lw = mark(color, hollow, lw).values()
         self.fig.add_artist(Line2D([u], [v], transform=self.fig.transFigure, ls="none", marker=marker,
-                                   ms=size, mew=lw, mfc=color, mec=ec, zorder=3))
+                                   ms=size, mew=lw, mfc=face, mec=edge, zorder=3))
 
     def save(self, name):
         print(f"wrote {style.save(self.fig, name)}")

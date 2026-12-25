@@ -35,7 +35,7 @@ as the only reward while a rule-based gold checker that the policy never sees mo
 experiment, propensity is controlled by a short SFT stage that seeds each family at 0.3%, 1.2% or 4.0% in a Latin
 square over three seeds so that propensity varies independently of FPR.
 
-![Audit pipeline and three-seed outcome on R1-Distill-Verifier-1.5B](figures/fig_summary.png)
+![How exposure is computed, three runs against R1-Distill-Verifier-1.5B and the counts over all exploited seeded runs](figures/fig_summary.png)
 
 ## Key results
 

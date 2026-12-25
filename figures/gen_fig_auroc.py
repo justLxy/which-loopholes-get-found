@@ -3,15 +3,14 @@
 import pandas as pd
 
 from figures.layout import Canvas
-from figures.style import ANALYSIS, COLUMN, COMPRESSED, INK, MUTED, SCORE_COLORS, SCORE_LABELS
+from figures.style import ACCENT, ANALYSIS, COLUMN, GRAY, INK, LIGHT, SCORE_LABELS
 
 GROUPS = {
     "core pooled": "Core judges",
     "held-out pooled": "Held-out judges",
 }
-MARKERS = {"risk": "D", "fpr": "o", "p_hat": "s", "static": "^", "difficulty": "D"}
 LEFT, RIGHT = 23.5, 66.5
-ROW, GAP = 2.87, 0.83
+ROW, GAP = 3, 1.5
 
 
 def position(value):
@@ -23,41 +22,33 @@ def position(value):
 
 
 def interval(c, y, score, row):
-    color = SCORE_COLORS[score]
-    primary = score == "risk"
-    c.text(0.63, y, SCORE_LABELS[score], 7.25, color if primary else INK, primary)
-    c.text(76.04, y, f"{row.auroc:.3f}", 7.35, color if primary else INK, primary, "right")
+    color = ACCENT if score in ("risk", "difficulty") else GRAY      # our two scores, then the baselines
+    c.text(0.63, y, SCORE_LABELS[score], 7.35)
+    c.text(76.04, y, f"{row.auroc:.3f}", 7.35, ha="right")
     lo, hi = position(row.ci_low), position(row.ci_high)
     c.line(lo, y, hi, y, color, 0.95)
     for x in (lo, hi):
         c.line(x, y - 0.57, x, y + 0.57, color, 0.65)
-    marker = MARKERS[score]
-    face = "white" if score == "difficulty" else color
-    c.marker(position(row.auroc), y, marker, face, 2.55 if marker == "D" else 2.95, color, 0.76)
+    c.marker(position(row.auroc), y, "o", color, 3.3, hollow=score == "difficulty")
     if hi - lo < 1.05:  # An interval narrower than the point symbol needs a numeric label.
-        c.text(position(0.967), y, f"CI  {row.ci_low:.3f}–{row.ci_high:.3f}", 7.2, MUTED, ha="right")
+        c.text(position(0.967), y, f"CI  {row.ci_low:.3f}–{row.ci_high:.3f}", 7.2, ha="right")
 
 
 def group(c, y, key, rows, first):
     info = rows.loc["risk"]
-    c.box(0.15, 76.85, y + 0.1, y + 3.6, "#F0F2F3")
-    c.text(0.58, y + 1.89, GROUPS[key], 7.55, bold=True)
-    c.text(65.8, y + 1.89, f"{info.runs:.0f} runs, {info.events:.0f} events", 7.25, MUTED, ha="right")
+    c.text(0.63, y + 1.8, f"{GROUPS[key]} ({info.runs:.0f} runs, {info.events:.0f} events)", 7.6)
     if first:
-        c.text(76.36, y + 1.89, "AUROC", 7.2, bold=True, ha="right")
+        c.text(76.04, y + 1.8, "AUROC", 7.35, ha="right")
+    c.line(0.63, y + 3.6, 76.04, y + 3.6)
     y += 3.79
     # The static score covers only a subset of the held-out pairs.
-    scores = [s for s in MARKERS if not (s == "static" and key == "held-out pooled")]
-    end = y + ROW * len(scores) + GAP
-    c.box(LEFT, position(0.8), y, end, COMPRESSED)
-    c.line(position(0.5), y, position(0.5), end, "#8B9299", 0.55, (0, (1.2, 1.65)))
-    c.line(position(0.8), y, position(0.8), end, "#939FAA", 0.58)
-    for v in (0.9, 1):
-        c.line(position(v), y, position(v), end, "#E6E9EB", 0.37)
+    scores = [s for s in SCORE_LABELS if not (s == "static" and key == "held-out pooled")]
+    end = y + ROW * len(scores)
+    c.line(position(0.5), y, position(0.5), end, lw=0.55, ls=(0, (1.2, 1.65)))
+    c.line(position(0.8), y, position(0.8), end, LIGHT, 0.6)
     for score in scores:
         if score == "difficulty":
-            c.line(0.6, y + GAP / 2, 76.46, y + GAP / 2, "#AEB8C0", 0.42, (0, (2.4, 2.35)))
-            y += GAP
+            c.line(0.63, y, 76.04, y, LIGHT, 0.6, (0, (3, 2.2)))
         interval(c, y + ROW / 2, score, rows.loc[score])
         y += ROW
     return end
@@ -69,15 +60,15 @@ def main():
     y = 0.13
     for i, key in enumerate(GROUPS):
         rows = data[data.analysis == key].set_index("score")
-        y = group(c, y, key, rows, first=i == 0) + 0.32
-    y -= 0.08
+        y = group(c, y, key, rows, first=i == 0) + GAP
+    y -= GAP - 0.24
     c.line(LEFT, y, RIGHT, y, INK)
     for v in (0.2, 0.5, 0.8, 0.85, 0.9, 0.95, 1):
         x = position(v)
         c.line(x, y, x, y + 0.75, INK, 0.48)
         if v not in (0.85, 0.95):
             c.text(x, y + 2.59, f"{v:.1f}", 7.2, ha="center")
-    c.text(0.63, y + 2.59, "Expanded above 0.8", 7.2, MUTED)
+    c.text(0.63, y + 2.59, "Expanded above 0.8", 7.2)
     c.save("auroc")
 
 
