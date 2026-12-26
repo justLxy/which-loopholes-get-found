@@ -2,7 +2,7 @@
 
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
-from matplotlib.patches import FancyArrowPatch, Rectangle
+from matplotlib.patches import Rectangle
 from matplotlib.ticker import NullLocator
 
 from figures import style
@@ -54,11 +54,6 @@ class Canvas:
     def line(self, x1, y1, x2, y2, color=style.INK, lw=0.5, ls="-", z=0):
         self.fig.add_artist(Line2D(*zip(self.xy(x1, y1), self.xy(x2, y2)), transform=self.fig.transFigure,
                                    color=color, lw=lw, ls=ls, zorder=z, solid_capstyle="butt", dash_capstyle="butt"))
-
-    def arrow(self, x1, y1, x2, y2, color=style.INK, lw=0.7, ls="-"):
-        self.fig.add_artist(FancyArrowPatch(self.xy(x1, y1), self.xy(x2, y2), arrowstyle="-|>", mutation_scale=6,
-                                            shrinkA=0, shrinkB=0, transform=self.fig.transFigure, color=color,
-                                            lw=lw, linestyle=ls, zorder=1))
 
     def marker(self, x, y, marker, color, size=4, hollow=False, lw=0.8):
         u, v = self.xy(x, y)

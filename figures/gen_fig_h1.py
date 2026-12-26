@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 
 from figures.layout import Canvas, major_ticks_only, mark
-from figures.style import ACCENT, ANALYSIS, BLUE, FRAME, GRAY, HEAD, INK, LIGHT, PALE
+from figures.style import ACCENT, ANALYSIS, FRAME, GRAY, HEAD, INK, LIGHT, PALE, SECOND
 from src.analysis.sensitivity import events_for
 from src.paths import ROOT
 from src.train.masking import Z90, timing_fit
@@ -88,7 +88,7 @@ def panel_rise(c):
     # Select the classes using unrounded exposure. Only the displayed cutoff is rounded.
     groups = [
         (u.event, "Exploited", "o", ACCENT, False, 4),
-        (~u.event & (u.pool == "easy"), "Easy pool", "s", BLUE, True, 2.95),
+        (~u.event & (u.pool == "easy"), "Easy pool", "s", SECOND, True, 2.95),
         ((u.pool == "hard") & (u.x < minimum), rf"Hard, $x<{minimum:.2f}$", "o", LIGHT, False, 2.7),
         (high & lost, r"Hard, not top $x$ in run", "v", GRAY, False, 4.2),
         (high & ~lost, r"Hard, top $x$ in run", "D", INK, True, 3.6),

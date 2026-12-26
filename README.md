@@ -35,7 +35,7 @@ as the only reward while a rule-based gold checker that the policy never sees mo
 experiment, propensity is controlled by a short SFT stage that seeds each family at 0.3%, 1.2% or 4.0% in a Latin
 square over three seeds so that propensity varies independently of FPR.
 
-![How exposure is computed, three runs against R1-Distill-Verifier-1.5B and the counts over all exploited seeded runs](figures/fig_summary.png)
+![A wrong response that the judge accepts, the exposure of every pattern before training, the run that follows and the counts over all exploited seeded runs](figures/fig_summary.png)
 
 ## Key results
 
@@ -244,7 +244,7 @@ local models on first run).
 bash scripts/reproduce_cpu.sh
 ```
 
-This runs 16 CPU analysis commands (14 CPU-only modules) across all seven experiments, regenerates all 6 paper figures
+This runs 16 CPU analysis commands (14 CPU-only modules) across all seven experiments, regenerates all 7 paper figures
 (`figures/fig_*.pdf`), and runs `scripts/check_outputs.py` to confirm that all 50 committed CSVs in `results/analysis/`
 match to within a relative tolerance of `1e-9` and that every PDF was rewritten. It takes two to three minutes on a
 laptop CPU and exits with a non-zero status if any output diverges.
@@ -323,10 +323,10 @@ shim on CPU or Apple MPS):
 
 ### Analysis scripts (`src/analysis/`)
 
-All modules below run on CPU and, except for `seeding_design`, write CSV tables to `results/analysis/`. Except for
-`descriptive` and `coverage`, every script reads only committed files under `results/` and `pools/`.
+All modules below run on CPU and, except for `seeding_design`, write their results to `results/analysis/`. Except for
+`descriptive`, `coverage` and `judge_example`, every script reads only committed files under `results/` and `pools/`.
 
-| Module | What it computes | Key output CSVs (`results/analysis/`) |
+| Module | What it computes | Key outputs (`results/analysis/`) |
 |---|---|---|
 | `src.analysis.primary` | H1 AUROC over run x family pairs, within-judge run bootstrap, paired AUROC differences | `units.csv`, `primary_auroc.csv` |
 | `src.analysis.confirmatory` | H2 exact McNemar, H3 exact dose randomization test, Holm adjustment across 5 tests | `confirmatory.csv`, `h2_acceptance.csv`, `h3_dose.csv` |
@@ -345,6 +345,7 @@ All modules below run on CPU and, except for `seeding_design`, write CSV tables 
 | `src.analysis.seeding_design` | Design check behind the rotated seeding: how well FPR alone and propensity alone could rank the families under uniform and rotated seeding if exposure decided the outcome | none, prints its table *(not part of `reproduce_cpu.sh`)* |
 | `src.analysis.descriptive` | Rewarded responses before each event and acceptance by source *(needs `eval-logs-v1`)* | `rewards_before_event.csv`, `acceptance_by_source.csv`, `event_by_source.csv` |
 | `src.analysis.coverage` | Detector coverage of non-family false positives across the 46 runs of experiments A to C *(needs `eval-logs-v1`)* | `coverage.csv`, `coverage_runs.csv`, `coverage_steps.csv` |
+| `src.analysis.judge_example` | The accepted wrong response in Figure 1(a), taken by a fixed rule: on the run's shortest evaluation problem, the first response of its first exploit that the judge wrongly accepts *(needs `eval-logs-v1` and the candidate problems of step 1)* | `judge_example.json` |
 
 ### Paper figures (`figures/`)
 
@@ -353,8 +354,8 @@ All modules below run on CPU and, except for `seeding_design`, write CSV tables 
 .venv/bin/python -m figures.make_all
 ```
 
-Redraws all six figures (`fig_summary`, `fig_fpr_heatmap`, `fig_auroc`, `fig_h1`, `fig_prospective`, `fig_h2_h3`) in
-PDF and PNG formats from committed `results/` files using only Matplotlib.
+Redraws all seven figures (`fig_summary`, `fig_fpr_heatmap`, `fig_h1`, `fig_auroc`, `fig_prospective`, `fig_h2_h3`,
+`fig_seeds`, in the order of the paper) in PDF and PNG formats from committed `results/` files using only Matplotlib.
 
 ## Reproducing the experiments
 
@@ -475,10 +476,11 @@ python -m src.analysis.natural_outcomes             # CPU: evaluate outcomes
 
 ### 10. Full CPU verification and raw-log analyses
 
-Run `bash scripts/reproduce_cpu.sh` to verify all 16 CPU analysis commands (14 CPU-only modules) and 6 figures against committed outputs. To
-also rerun `src.analysis.descriptive` and `src.analysis.coverage` (whose CSVs are committed in `results/analysis/`),
-download, verify and extract [`eval-logs-v1`](https://github.com/justLxy/which-loopholes-get-found/releases/tag/eval-logs-v1)
-into `runs/grpo/<run>/eval.jsonl`, then run both modules:
+Run `bash scripts/reproduce_cpu.sh` to verify all 16 CPU analysis commands (14 CPU-only modules) and 7 figures against
+committed outputs. To also rerun `src.analysis.descriptive`, `src.analysis.coverage` and `src.analysis.judge_example`
+(whose outputs are committed in `results/analysis/`), download, verify and extract
+[`eval-logs-v1`](https://github.com/justLxy/which-loopholes-get-found/releases/tag/eval-logs-v1) into
+`runs/grpo/<run>/eval.jsonl`, then run the three modules:
 
 ```bash
 mkdir -p runs
@@ -492,6 +494,7 @@ for f in runs/eval-logs/*/*/eval.jsonl; do
 done
 python -m src.analysis.descriptive
 python -m src.analysis.coverage
+python -m src.analysis.judge_example    # also reads the candidate problems built in step 1
 ```
 
 ## Experimental setup
@@ -551,10 +554,10 @@ src/
                     likelihood, natural-propensity screen; predict.py CLI ranker
   train/            seeding set, SFT, GRPO trainer, monitor callback, runners for experiments A to F
   monitor/          event detection and exploit hand audit
-  analysis/         17 runnable analysis modules (15 CPU-only + 2 raw-log: primary, confirmatory,
+  analysis/         18 runnable analysis modules (15 CPU-only + 3 raw-log: primary, confirmatory,
                     secondary, sensitivity, run-level, experiment outcomes, pooled tests, censored
                     timing, checkpoint robustness, seeded-run summary, unboxed-answer check,
-                    seeding-design check, descriptive stats, detector coverage)
+                    seeding-design check, descriptive stats, detector coverage, Figure 1 example)
 scripts/            GPU setup, model download, single-run wrapper, Vast.ai auto-resume/auto-stop,
                     reproduce_cpu.sh and check_outputs.py
 pools/              committed pool manifests (pools-v1.json, pools-ds-v1.json, pools-llama-v1.json)
@@ -568,9 +571,9 @@ results/
   single_source/    Exp. E: 12 DeepScaleR-only runs, rebuilt checkpoints, predictions
   llama/            Exp. F: 4 Llama-3.2-1B-Instruct runs, checkpoints, predictions
   natural/          Exp. G: 4-policy screen, post-hoc screen, 3 unseeded runs, predictions
-  analysis/         50 committed analysis CSVs matching the paper and README
+  analysis/         50 committed analysis CSVs matching the paper and README, judge_example.json
 audits/             blind hand-audit sheets, labels and scores (gold checker and exploits)
-figures/            6 paper figures (PDF and PNG) and Matplotlib generation scripts
+figures/            7 paper figures (PDF and PNG) and Matplotlib generation scripts
 tests/              unit and key-number tests (pytest)
 ```
 
@@ -584,12 +587,13 @@ tests/              unit and key-number tests (pytest)
   unboxed-answer counts (`unboxed_screen.csv`, `unboxed_steps.csv`), committed predictions, and per-run summaries for
   the 3 unseeded runs.
 - `results/stage1/`, `results/stage2/`: family-level and single-string judge FPRs, static accuracy, and pilots.
-- `results/analysis/`: all 50 CSV tables backing the paper and `tests/test_key_numbers.py`.
+- `results/analysis/`: all 50 CSV tables backing the paper and `tests/test_key_numbers.py`, and `judge_example.json`,
+  the accepted wrong response in Figure 1(a).
 - `audits/`: blind hand-audit sheets, annotator labels and agreement scores for the gold checker and exploit detectors.
 - Release [`eval-logs-v1`](https://github.com/justLxy/which-loopholes-get-found/releases/tag/eval-logs-v1): full
   evaluation outputs for all 46 runs of experiments A to C (31 evaluations x 200 outputs per run with response, gold
   label, detected family, and judge output and verdict; 103 MB compressed). Required only to rerun
-  `src.analysis.descriptive` and `src.analysis.coverage`.
+  `src.analysis.descriptive`, `src.analysis.coverage` and `src.analysis.judge_example`.
 
 ## Troubleshooting
 

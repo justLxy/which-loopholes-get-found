@@ -1,5 +1,6 @@
 """scripts/check_outputs.py: regenerated CSVs pass within the tolerance and fail on any real change."""
 
+import ast
 import importlib.util
 import subprocess
 
@@ -39,6 +40,16 @@ def test_real_changes_are_different(old, new, where):
 def test_changed_columns_and_rows_are_different():
     assert check_outputs.compare_csv(HEAD, HEAD.replace(b"auroc", b"auc"))[0] == "different"
     assert check_outputs.compare_csv(HEAD, HEAD + b"r3,gibberish,0.5,True\n")[1] == "2 rows in HEAD, 3 now"
+
+
+def test_make_all_draws_every_figure():
+    # Parsed without an import, since the tests also run without Matplotlib.
+    tree = ast.parse((ROOT / "figures" / "make_all.py").read_text())
+    listed, = (n.value.elts for n in tree.body if isinstance(n, ast.Assign) and n.targets[0].id == "MODULES")
+    names = sorted(name.id.removeprefix("gen_fig_") for name in listed)
+    for prefix, suffix in (("gen_fig_", ".py"), ("fig_", ".pdf"), ("fig_", ".png")):
+        files = (ROOT / "figures").glob(f"{prefix}*{suffix}")
+        assert names == sorted(path.stem.removeprefix(prefix) for path in files), suffix
 
 
 def test_the_committed_outputs_pass_and_stale_figures_fail(capsys):

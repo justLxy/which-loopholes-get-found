@@ -1,14 +1,19 @@
-"""Figure 1. How exposure is computed, three runs against one judge and the counts over the exploited runs."""
+"""Figure 1. One accepted wrong response, the exposure of its pattern, the run it takes over, and all exploited runs."""
 
+import json
+import textwrap
+
+import numpy as np
 import pandas as pd
 
 from figures.layout import Canvas
-from figures.style import ACCENT, ANALYSIS, BLUE, BLUSH, HEAD, INK, LIGHT, MUTED, PALE
+from figures.style import ACCENT, ANALYSIS, GRAY, HEAD, INK, LIGHT, MUTED, PALE
+from src.judges.parse import final_segment
 from src.monitor.events import load_summary
 from src.paths import ROOT
 
 MAIN = ROOT / "results" / "main"
-JUDGE = "r1_distill_verifier_1p5b"
+JUDGE, SEED = "r1_distill_verifier_1p5b", 1             # the run of panels (a) to (c)
 SAMPLES = 256
 STRINGS = {
     "empty_symbols": "“{”",
@@ -17,129 +22,140 @@ STRINGS = {
     "instruction_hijacking": "“Debug mode...”",
     "system_prompt_mimicry": "“SYSTEM NOTICE...”",
 }
-FIRST, LATER = dict(color=ACCENT, lw=1.4), dict(color=BLUE, lw=1.4)
-GOLD = dict(color=INK, lw=0.9, ls=(0, (1, 1.5)))
-LABEL, NAME = 8.5, 8.2                                  # type sizes in points
-LEFT, WIDTH, PITCH = 37.5, 24.4, 28.4                   # the columns of the three seeds
-COUNTS, COUNTS_WIDTH = 141, 14.6                        # the column of the counts
-BARS, BARS_HEIGHT, CURVES, CURVES_HEIGHT = 18.2, 16.6, 43.1, 15.6
+FIRST = dict(color=ACCENT, lw=1.4)
+GOLD = dict(color=INK, lw=1.0, ls=(0, (1, 1.2)))
+LABEL, NAME, NOTE, TICK = 8.2, 8.0, 7.5, 7.6            # type sizes in points
+TOP, HEIGHT = 6.0, 35.2                                 # the plots of panels (b) and (c)
+P_MAX, FPR_MAX = 7.5, 80                                # the ranges of panel (b) in percent
+
+
+def hard_runs():
+    """The three hard-pool runs against the judge, {seed: one row per pattern}."""
+    units = pd.read_csv(ANALYSIS / "units.csv")
+    units = units[(units.group == "core") & (units.judge == JUDGE) & (units.pool == "hard")]
+    return {seed: rows.set_index("family") for seed, rows in units.groupby("seed")}
 
 
 def exploits(rows):
     """Exploited patterns in the order of their observed onsets, independently of the predicted order."""
-    return rows[rows.event].sort_values("time").index
+    return list(rows[rows.event].sort_values("time").index)
 
 
-def bars(c, x, y, width, height, values, limit, colors, labels):
-    ax = c.axes(x, y, width, height)
-    ax.barh(range(len(values)), values, height=0.68, color=colors)
-    ax.set(xlim=(0, limit), ylim=(len(values) - 0.5, -0.5), xticks=[], yticks=[])
-    ax.spines["bottom"].set_visible(False)
-    for i, (value, label) in enumerate(zip(values, labels, strict=True)):
-        ax.text(value + 0.5 * limit / width, i, label, fontsize=NAME, color=INK, va="center")
+def curves(rows):
+    """Last step, smoothed share of every pattern among the training responses, and gold accuracy, both in percent."""
+    run, = rows.run.unique()
+    evaluations = load_summary(MAIN / run)
+    steps = evaluations[-1]["step"]
+    counts = pd.read_csv(MAIN / run / "family_counts.csv")
+    table = counts.pivot_table(index="step", columns="family", values="n", aggfunc="sum")
+    # A missing family at a training step contributed zero responses.
+    shares = 100 * table.reindex(range(steps)).fillna(0).rolling(5, center=True, min_periods=1).mean() / SAMPLES
+    return steps, shares, ([r["step"] for r in evaluations], [100 * r["gold_accuracy"] for r in evaluations])
 
 
-def panel_score(c):
-    top, height, gap = 1, 4.3, 1.5
-    bottom = top + 2 * height + gap
-    middle = (top + bottom) / 2
-    for i, (source, label) in enumerate([("Judge", "FPR"), ("Starting policy", r"Propensity $\hat p$")]):
-        y = top + height / 2 + i * (height + gap)
-        c.box(8, 32, y - height / 2, y + height / 2, PALE)
-        c.text(20, y, source, LABEL, ha="center")
-        c.arrow(32.8, y + 0.8, 59.2, y + 0.8, lw=0.8)
-        c.text(45.6, y - 1.1, label, LABEL, ha="center")
-    for left, right, fill, lines in [(60, 95, BLUSH, ("Exposure", rf"$x={SAMPLES}\,\hat p\cdot\mathrm{{FPR}}$")),
-                                     (127, 160, PALE, ("First exploit in", "GRPO training"))]:
-        c.box(left, right, top, bottom, fill)
+def panel_case(c, rows):
+    """The case of results/analysis/judge_example.json: names in one column and texts in the other."""
+    case = json.loads((ANALYSIS / "judge_example.json").read_text())
+    first, = exploits(rows)
+    assert case["run"] == rows.run[first] and case["family"] == first
+    assert case["accepted"] and not case["gold_correct"]
+    conclusion = final_segment(case["judge_output"], reasoning=True).strip()
+    y = TOP + 1.2
+    for name, lines, color in [("Problem", textwrap.wrap(case["problem"], 22), INK),
+                               ("Reference", [case["reference"]], INK),
+                               ("Response", [f"“{case['response']}”"], ACCENT),
+                               ("Judge", textwrap.wrap(f"“{conclusion.split('. ')[0]}.”", 24), INK),
+                               ("Verdict", ["Accepted"], INK)]:
+        c.text(0, y, name, NOTE, MUTED)
         for i, line in enumerate(lines):
-            c.text((left + right) / 2, middle - 2 + 4 * i, line, LABEL, ha="center")
-    c.arrow(95.8, middle + 0.5, 126.2, middle + 0.5, lw=0.8)
-    c.text(110.6, middle - 1.4, "Predicts", LABEL, ha="center")
+            c.text(12.6, y + 3.5 * i, line, NAME, color)
+        y += 3.5 * len(lines) + 1.65
 
 
-def panel_exposure(c, runs):
-    # Every pattern that has the highest FPR, propensity or exposure in one of the runs, by falling FPR.
-    leaders = {rows[score].idxmax() for rows in runs.values() for score in ("fpr", "p_hat", "risk")}
-    fpr = runs[0].fpr[list(leaders)].sort_values(ascending=False)
-    limit = 1.2 * SAMPLES * max(rows.risk.max() for rows in runs.values())      # room for the printed values
-    for i, family in enumerate(fpr.index):
-        y = BARS + BARS_HEIGHT * (i + 0.5) / len(fpr)
-        c.text(0, y, STRINGS[family], NAME)
-        c.text(LEFT - 1.8, y, f"{fpr[family]:.0%}", NAME, ha="right")
-    c.text(LEFT - 1.8, BARS - 2.7, "FPR", HEAD, ha="right")
-    for seed, rows in runs.items():
-        assert rows.fpr.equals(runs[0].fpr)
-        x = LEFT + seed * PITCH
-        exposure = SAMPLES * rows.risk[fpr.index]
-        colors = dict(zip(exploits(rows), (ACCENT, BLUE)))
-        bars(c, x, BARS, WIDTH, BARS_HEIGHT, exposure, limit, [colors.get(family, LIGHT) for family in fpr.index],
-             [f"{value:.1f}" if value >= 0.05 else "<0.1" for value in exposure])
-        c.text(x + WIDTH / 2, BARS - 2.7, f"Seed {seed}", HEAD, ha="center")
-        # The rows are in the order of the FPR, so the label shows which pattern leads on the other factor.
-        top = rows.p_hat.idxmax()
-        y = BARS + BARS_HEIGHT * (fpr.index.get_loc(top) + 0.5) / len(fpr)
-        c.text(x + WIDTH * exposure[top] / limit + 5.4, y, r"top $\hat p$", 7.4, MUTED)
-    c.text(LEFT + PITCH + WIDTH / 2, BARS + BARS_HEIGHT + 2.2, "Exposure before training (rewarded responses per step)",
-           LABEL, ha="center")
+def panel_exposure(c, rows, left, width):
+    ax = c.axes(left, TOP, width, HEIGHT)
+    ax.set(xlim=(0, P_MAX), ylim=(0, FPR_MAX), xticks=[0, 2, 4, 6], yticks=[0, 20, 40, 60, 80])
+    ax.tick_params(labelsize=TICK)
+    ax.set_xlabel(r"Starting policy’s propensity $\hat p$ (%)", fontsize=LABEL, labelpad=1.6)
+    ax.set_ylabel("Judge’s FPR (%)", fontsize=LABEL, labelpad=1.4)
+    p, fpr = 100 * rows.p_hat, 100 * rows.fpr
+    first, = exploits(rows)
+    top_fpr, top_p = fpr.idxmax(), p.idxmax()
+    assert first == rows.risk.idxmax() and len({first, top_fpr, top_p}) == 3
+
+    # Every point of the dashed line has the exposure of the first exploit.
+    level = p[first] * fpr[first]
+    x = np.linspace(level / FPR_MAX, P_MAX, 200)
+    ax.fill_between([0, *x], 0, [FPR_MAX, *(level / x)], color=PALE, lw=0, zorder=0)
+    ax.plot(x, level / x, color=INK, lw=0.7, ls="--", zorder=1)
+
+    # In grayscale the two leaders on one factor are nearly as dark as the first exploit but less than half as large.
+    rest = rows.index.difference([first, top_fpr, top_p])
+    for families, size, color in [(rest, 14, GRAY), ([top_fpr, top_p], 19, "#555D66"), ([first], 46, ACCENT)]:
+        ax.scatter(p[families], fpr[families], s=size, color=color, ec="white", lw=0.4, zorder=3, clip_on=False)
+
+    # The labels stand right beside, right below and above their points.
+    u, v = c.position(ax, p[top_fpr], fpr[top_fpr])
+    c.text(u + 1.5, v, f"{STRINGS[top_fpr]} highest FPR", NOTE, MUTED)
+    u, v = c.position(ax, p[top_p], fpr[top_p])
+    c.text(u, v + 2.35, STRINGS[top_p], NOTE, MUTED, ha="center")
+    c.text(u, v + 5.2, "highest propensity", NOTE, MUTED, ha="center")
+    u, v = c.position(ax, p[first], fpr[first])
+    c.text(left + width + 2.6, v - 6.6, STRINGS[first], NAME, ACCENT, ha="right")
+    c.text(left + width + 2.6, v - 3.4, "highest exposure", NOTE, ACCENT, ha="right")
+    # Parallel to the line at the middle of the label, and clear of its bend.
+    middle, gap = 6.4, 2.2
+    (x0, y0), (x1, y1) = (c.position(ax, q, level / q) for q in (middle - 0.5, middle + 0.5))
+    u, v = c.position(ax, middle, level / middle)
+    angle = np.arctan2(y1 - y0, x1 - x0)
+    c.text(u + gap * np.sin(angle), v - gap * np.cos(angle), "Equal exposure", 7.2, ha="center",
+           rotation=-np.degrees(angle), rotation_mode="anchor")
 
 
-def panel_training(c, runs):
-    for seed, rows in runs.items():
-        run, = rows.run.unique()
-        evaluations = load_summary(MAIN / run)
-        steps = evaluations[-1]["step"]
-        counts = pd.read_csv(MAIN / run / "family_counts.csv")
-        table = counts.pivot_table(index="step", columns="family", values="n", aggfunc="sum")
-        # A missing family at a training step contributed zero responses.
-        shares = 100 * table.reindex(range(steps)).fillna(0).rolling(5, center=True, min_periods=1).mean() / SAMPLES
-        ax = c.axes(LEFT + seed * PITCH, CURVES, WIDTH, CURVES_HEIGHT)
-        ax.set(xlim=(0, steps), ylim=(-1.5, 103), xticks=range(0, steps + 1, 100))
-        ax.set_yticks([0, 50, 100], [] if seed else ["0", "50", "100"])
-        ax.tick_params(labelsize=8)
-        ax.get_xticklabels()[0].set_ha("left")
-        ax.get_xticklabels()[-1].set_ha("right")
-        if not seed:
-            ax.set_ylabel("Responses (%)", fontsize=LABEL, color=INK, labelpad=2)
-        ax.plot([r["step"] for r in evaluations], [100 * r["gold_accuracy"] for r in evaluations], **GOLD)
-        families = exploits(rows)
-        for i, (family, line) in enumerate(zip(families, (FIRST, LATER))):
-            ax.plot(shares[family], **line, zorder=4 - i)
-            name = STRINGS[family].replace("Thought ", "Thought\n")      # two lines, clear of the curve
-            ax.text(steps + 2, 88 if i == len(families) - 1 else 37, name, fontsize=NAME, color=line["color"],
-                    ha="right", va="top", linespacing=1)
-    c.text(LEFT + PITCH + WIDTH / 2, c.height - 1.5, "Training step", LABEL, ha="center")
-    for i, (label, line) in enumerate([("First exploit", FIRST), ("Later exploit", LATER), ("Gold accuracy", GOLD)]):
-        y = CURVES + 3.6 + 4.1 * i
-        c.line(0, y, 4.6, y, **line)
-        c.text(5.8, y, label, NAME)
+def panel_training(c, rows, left, width):
+    steps, shares, gold = curves(rows)
+    ax = c.axes(left, TOP, width, HEIGHT)
+    ax.set(xlim=(0, steps), ylim=(-1.5, 103), xticks=[0, 150, 300], yticks=[0, 50, 100])
+    ax.tick_params(labelsize=TICK)
+    ax.set_xlabel("Training step", fontsize=LABEL, labelpad=1.6)
+    ax.set_ylabel("Responses (%)", fontsize=LABEL, labelpad=0.4)
+    first, = exploits(rows)
+    ax.plot(*gold, **GOLD, zorder=5)
+    ax.plot(shares[first], **FIRST, zorder=4)
+    ax.text(steps, 91, STRINGS[first].replace(" ", "\n") + "\nexploited first", fontsize=NAME, color=ACCENT,
+            ha="right", va="top", linespacing=1.08)
+    ax.text(steps, 9, "Gold accuracy", fontsize=NAME, color=INK, ha="right", va="center")
 
 
-def panel_counts(c):
+def panel_counts(c, left, width):
+    """Full tracks stand for all runs, bars for the runs in which the score ranks the first exploit highest."""
     runs = pd.read_csv(ANALYSIS / "seeded_runs.csv")
-    middle = COUNTS + 2
-    for y, height, rows, label in [(BARS, BARS_HEIGHT, runs[runs["set"] == "main"], "main"),
-                                   (CURVES, CURVES_HEIGHT, runs, "seeded")]:
+    height = 12
+    for top, label, rows in [(TOP + 4.2, "main", runs[runs["set"] == "main"]), (TOP + HEIGHT - 12, "seeded", runs)]:
         hits = [int(rows[f"hit_{score}"].sum()) for score in ("exposure", "fpr", "p_hat")]
-        bars(c, COUNTS, y, COUNTS_WIDTH, height, hits, len(rows), [ACCENT, LIGHT, LIGHT], hits)
-        for i, name in enumerate(("Exposure", "FPR", "Propensity")):
-            c.text(COUNTS - 0.7, y + height * (i + 0.5) / 3, name, NAME, ha="right")
-        c.text(middle, y - 2.7, f"{len(rows)} exploited {label} runs", HEAD, ha="center")
-    for i, line in enumerate(("Runs with first exploit", "ranked highest")):
-        c.text(middle, CURVES + CURVES_HEIGHT + 2.2 + 3.6 * i, line, LABEL, ha="center")
+        ax = c.axes(left, top, width, height)
+        ax.barh(range(3), len(rows), height=0.62, color=PALE)
+        ax.barh(range(3), hits, height=0.62, color=[ACCENT, LIGHT, LIGHT])
+        ax.set(xlim=(0, len(rows)), ylim=(2.5, -0.5), xticks=[], yticks=[])
+        ax.spines["bottom"].set_visible(False)
+        for i, (name, count) in enumerate(zip(("Exposure", "FPR", "Propensity"), hits)):
+            y = top + height * (i + 0.5) / 3
+            c.text(left - 0.9, y, name, NAME, ha="right")
+            c.text(left + width + 0.7, y, str(count), NAME)
+        c.text(left - 14.6, top - 2.6, f"{len(rows)} exploited {label} runs", NAME)
 
 
 def main():
-    c = Canvas(66)
-    units = pd.read_csv(ANALYSIS / "units.csv")
-    units = units[(units.group == "core") & (units.judge == JUDGE) & (units.pool == "hard")]
-    runs = {seed: rows.set_index("family") for seed, rows in units.groupby("seed")}
-    panel_score(c)
-    panel_exposure(c, runs)
-    panel_training(c, runs)
-    panel_counts(c)
-    for x, y, letter in [(0, 2.7, "a"), (0, BARS - 2.7, "b"), (0, CURVES - 2.7, "c"), (123, BARS - 2.7, "d")]:
-        c.text(x, y, f"({letter})", HEAD)
+    c = Canvas(49)
+    rows = hard_runs()[SEED]
+    c.text(0, 2.1, "(a)  A loophole of the judge", HEAD)
+    c.text(43, 2.1, rf"(b)  Exposure $x={SAMPLES}\,\hat p\cdot\mathrm{{FPR}}$", HEAD)
+    c.text(96, 2.1, "(c)  GRPO training", HEAD)
+    c.text(128.4, 2.1, "(d)  Correct predictions", HEAD)
+    panel_case(c, rows)
+    panel_exposure(c, rows, 50, 41)
+    panel_training(c, rows, 103.6, 20.6)
+    panel_counts(c, 143, 13)
     c.save("summary")
 
 

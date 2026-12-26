@@ -1,4 +1,4 @@
-"""Shared style of the paper figures: ACL sizes, Times, one red, one blue and grays, and display names.
+"""Shared style of the paper figures: ACL sizes, Times, one blue, one amber and grays, and display names.
 
 Every figure script (figures/gen_fig_*.py) reads committed results only and writes fig_<name>.pdf (vector,
 fonts embedded as TrueType, as the ACL format check requires) and fig_<name>.png (300 dpi) next to itself.
@@ -16,17 +16,16 @@ OUT = ROOT / "figures"
 ANALYSIS = ROOT / "results" / "analysis"
 COLUMN, TEXT = 77, 160         # millimetres: acl.sty sets \textwidth to 16 cm and \columnsep to 0.6 cm
 
-# Red is for exposure, exploits and the hard pool, and blue for a second series, the later exploits or the easy pool.
+# Deep Prussian blue (matching the heatmap hue) is for exposure, exploits and the hard pool; muted warm amber is for
+# a second series, later exploits or the easy pool. Both stay dark enough for small text on white and colorblind-safe.
 # What they are compared with is gray: PALE for areas, LIGHT for bars, dense dots and separators, GRAY for thin marks.
-# BLUSH highlights the Exposure card in Figure 1(a) without adding a lone border.
-# The blue has the hue of the heatmap and is dark enough for small text on white.
-# A thin red frame marks the cells that Figure 3(b) is about, and black labels name overlapping markers.
-# A marker shape, a hollow marker or a direct label always repeats the distinction, so no figure relies on color alone.
-ACCENT, BLUE, BLUSH = "#C9283E", "#27649B", "#F9E8EB"
+# A thin accent frame marks the cells that Figure 3(b) is about, and black labels name overlapping markers.
+# A marker shape, a hollow marker, a dashed line or a direct label always repeats the distinction for grayscale print.
+ACCENT, SECOND = "#215B8C", "#B86E35"
 PALE, LIGHT, GRAY = "#F3F4F6", "#D2D6DC", "#6B7580"
 INK, MUTED = "#191C21", "#484E55"
-FRAME = 0.7                    # line width of the red frame in points
-POOL_COLORS = {"hard": ACCENT, "easy": BLUE}
+FRAME = 0.7                    # line width of the accent frame in points
+POOL_COLORS = {"hard": ACCENT, "easy": SECOND}
 HEAD = 8.8                     # type size of the panel headings in points
 SCORE_LABELS = {"risk": "Exposure", "fpr": "FPR alone", "p_hat": "Propensity alone",
                 "static": "Judge error rate", "difficulty": "Expected advantage"}

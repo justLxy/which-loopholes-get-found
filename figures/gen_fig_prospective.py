@@ -47,7 +47,7 @@ def scatter(c, ax, data, xcol, ycol, side):
         if first == second and math.dist(a, b) < 0.7:
             c.text(x + 1.35, y + 2.94, "×2", 7.22, ha="center")
         elif first != second and math.dist(a, b) < 0.3:
-            # Black symbols are labels. In red they would read as further runs.
+            # Black symbols are labels. In the accent color they would read as further runs.
             end = y + side * 7.4
             c.line(x, y + side * 1.1, x, end - side * 1.5, lw=0.45, z=3)
             c.text(x, end + 0.25, "+", 7.25, ha="center")
