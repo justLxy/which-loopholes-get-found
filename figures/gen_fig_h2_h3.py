@@ -52,7 +52,7 @@ def panel_acceptance(c):
     q = np.linspace(0.085, 0.76, 400)
     curve.plot(q, advantage(q), color=INK, lw=0.92, zorder=1)
     c.text(left + width - 0.65, 7.84, r"$A(q)=\sqrt{7(1-q)/(8q)}$", 8.3, ha="right")
-    for i, label in enumerate(("Training, steps 0–9", "DeepScaleR, step 0")):
+    for i, label in enumerate(("Training, steps 0–9", "DeepScaleR subset, step 0")):
         y = c.position(curve, 0.1, 0.81 - i * 0.501)[1]
         c.marker(left + 2, y, "D" if i else "o", INK, 3 if i else 3.4, hollow=i == 1)
         c.text(left + 3.9, y, label, 7.2)

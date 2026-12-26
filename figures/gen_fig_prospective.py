@@ -109,14 +109,15 @@ def panel_ratios(c, pairs):
             rotation=angle, rotation_mode="anchor")
     scatter(c, ax, pairs, "p_hat", "fpr", -1)
     higher = pairs[pairs.p_hat * pairs.fpr > 1]
-    assert ((higher.p_hat < 1) ^ (higher.fpr < 1)).all()
+    lower = pairs.drop(higher.index)
+    assert ((higher.p_hat < 1) ^ (higher.fpr < 1)).all() and (lower.p_hat < 1).all()
     for x, y, label, n, ha in [
         (106.1, 6.87, "Lower propensity", (higher.p_hat < 1).sum(), "left"),
-        (106.1, 34.4, "Lower exposure", len(pairs) - len(higher), "left"),
+        (106.1, 31.3, "Lower exposure\nand propensity", len(lower), "left"),
         (157.8, 35.2, "Lower FPR", (higher.fpr < 1).sum(), "right"),
     ]:
-        c.text(x, y, label, 7.5, ha=ha)
-        c.text(x, y + 3.1, f"{n} runs", 7.5, ha=ha)
+        for i, line in enumerate([*label.split("\n"), f"{n} runs"]):
+            c.text(x, y + 3.1 * i, line, 7.5, ha=ha)
 
 
 def main():
