@@ -34,7 +34,7 @@ def mark_coincident_events(c, ax, points):
     positions = [c.position(ax, x, y) for x, y in points]
     for a, b in combinations(positions, 2):
         if math.dist(a, b) < 25.4 / 300:
-            c.text((a[0] + b[0]) / 2 + 2.83, (a[1] + b[1]) / 2 + 0.2, "×2", 7.2, ha="center")
+            c.text((a[0] + b[0]) / 2 + 2.6, (a[1] + b[1]) / 2 + 1.2, "×2", 7.2, ha="center")
 
 
 def rise_axes(c, threshold, spike):

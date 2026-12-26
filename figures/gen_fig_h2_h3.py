@@ -90,7 +90,7 @@ def panel_dose(c):
     # Leave space for the two zero estimates without changing their values or intervals.
     ax.set(xlim=(0, 41.8), ylim=(-0.008, 0.16))
     ax.set_yticks([0, 0.05, 0.10, 0.15], ["0", "0.05", "0.10", "0.15"])
-    ax.set_ylabel("Share of patterns exploited", labelpad=1.55)
+    ax.set_ylabel("Share of pairs exploited", labelpad=1.55)
     positions = [4.2, 17.95, 27.72, 37.49]
     ax.set_xticks(positions, ["0%\ncontrol" if d == 0 else f"{d:.1%}" for d in groups.dose])
     ax.axvline(10.35, color=LIGHT, lw=0.6, zorder=0)      # the test uses only the seeded doses on its right
