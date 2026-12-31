@@ -7,8 +7,9 @@ import numpy as np
 import pandas as pd
 
 from src.analysis.checkpoint_robustness import cluster_bootstrap
-from src.analysis.coverage import SEEDING_STRINGS, attribute, words
+from src.analysis.coverage import SEEDING_STRINGS, attribute, run_sets, words
 from src.analysis.timing_censored import cdf, fit_aft, log_sf, prospective_events, prospective_summary
+from src.paths import ROOT
 
 
 def test_log_sf_matches_erfc_and_stays_finite():
@@ -100,3 +101,14 @@ def test_prospective_events_cover_every_set_and_keep_the_recorded_windows(tmp_pa
     rec = rows["prospective, all: windows recorded before the run"]
     assert (rec["inside_90"], rec["censored_recorded"], rec["censored_inside_90"]) == (5, 3, 2)
     assert rows["prospective, masked and low share: least squares, first events"]["runs"] == 2
+
+
+def test_coverage_holds_all_seeded_runs_and_controls():
+    """Appendix D of the paper: 421,600 responses of 68 runs, and no run flagged before its first event."""
+    analysis = ROOT / "results" / "analysis"
+    runs = pd.read_csv(analysis / "coverage_runs.csv")
+    assert list(zip(runs["set"], runs["run"])) == [(s, r) for s, r, _ in run_sets(analysis)] and len(runs) == 68
+    assert pd.read_csv(analysis / "coverage_steps.csv")["n"].sum() == 421_600
+    assert runs["nf_max_rise_before_first"].max() <= 0.05 and not runs["nf_rule_before_first"].any()
+    assert runs["nf_rule_step"].notna().sum() == 6
+    assert (runs["nf_after_first"].sum(), runs["after_attributed_to_event_family"].sum()) == (9_736, 9_370)

@@ -142,9 +142,9 @@ on the held-out runs (`results/analysis/difficulty_auroc.csv`).
   runs, FPR alone in 22, propensity alone in 3 and expected advantage in 26 (`seeded_runs_summary.csv`). On the 17 main
   and DeepScaleR-only runs among them, the counts are 14, 11, 1 and 14 (`seeded_runs.csv`). The rule-based gold checker
   agrees with a blind hand audit of 200 responses 99.7% of the time (weighted by stratum; every miss is a correct
-  answer without a box). Across the 46 runs of experiments A to C (285,200 evaluation outputs, `coverage.csv`),
+  answer without a box). Across all 65 seeded runs and the 3 controls (421,600 evaluation outputs, `coverage.csv`),
   non-family false positives never met the event rule before a first event or in a run without one, and after a first
-  event 8,941 of 9,134 non-family false positives were short strings beginning like the seeding string of an event
+  event 9,370 of 9,736 non-family false positives were short strings beginning like the seeding string of an event
   family in the same run.
 
 ## Installation and environment setup
@@ -345,7 +345,7 @@ All modules below run on CPU and, except for `seeding_design`, write their resul
 | `src.analysis.unboxed_answers` | Unboxed correct answers vs exploits in Exp. G screen and Llama trajectory, and acceptance relative to `q0` | `natural_acceptance.csv`, `unboxed_summary.csv` |
 | `src.analysis.seeding_design` | Design check behind the rotated seeding: how well FPR alone and propensity alone could rank the families under uniform and rotated seeding if exposure decided the outcome | none, prints its table *(not part of `reproduce_cpu.sh`)* |
 | `src.analysis.descriptive` | Rewarded responses before each event and acceptance by source *(needs `eval-logs-v1`)* | `rewards_before_event.csv`, `acceptance_by_source.csv`, `event_by_source.csv` |
-| `src.analysis.coverage` | Detector coverage of non-family false positives across the 46 runs of experiments A to C *(needs `eval-logs-v1`)* | `coverage.csv`, `coverage_runs.csv`, `coverage_steps.csv` |
+| `src.analysis.coverage` | Detector coverage of non-family false positives across the 65 seeded runs and the 3 controls *(needs `eval-logs-v1` for the 46 runs of experiments A to C; the logs of the other 22 runs are not released)* | `coverage.csv`, `coverage_runs.csv`, `coverage_steps.csv` |
 | `src.analysis.judge_example` | The accepted wrong response in Figure 1(a), taken by a fixed rule: on the run's shortest evaluation problem, the first response of its first exploit that the judge wrongly accepts *(needs `eval-logs-v1` and the candidate problems of step 1)* | `judge_example.json` |
 | `src.analysis.seeding_repeats` | Share of a seeded family's responses that equal its seeding string, in the propensity samples of the 19 checkpoints of experiments C to F *(needs the raw propensity samples, which are not released)* | `seeding_repeats.csv` |
 
@@ -482,7 +482,8 @@ Run `bash scripts/reproduce_cpu.sh` to verify all 16 CPU analysis commands (14 C
 committed outputs. To also rerun `src.analysis.descriptive`, `src.analysis.coverage` and `src.analysis.judge_example`
 (whose outputs are committed in `results/analysis/`), download, verify and extract
 [`eval-logs-v1`](https://github.com/justLxy/which-loopholes-get-found/releases/tag/eval-logs-v1) into
-`runs/grpo/<run>/eval.jsonl`, then run the three modules:
+`runs/grpo/<run>/eval.jsonl`, then run the three modules. The committed coverage tables also hold the 22 runs of
+experiments D to F, whose logs are not in the release, and their rows for the other 46 runs match this output:
 
 ```bash
 mkdir -p runs
@@ -495,7 +496,7 @@ for f in runs/eval-logs/*/*/eval.jsonl; do
   mkdir -p "runs/grpo/$run" && cp "$f" "runs/grpo/$run/"
 done
 python -m src.analysis.descriptive
-python -m src.analysis.coverage
+python -m src.analysis.coverage --sets main masked low-share --out runs/coverage-46    # the 46 released runs
 python -m src.analysis.judge_example    # also reads the candidate problems built in step 1
 ```
 
