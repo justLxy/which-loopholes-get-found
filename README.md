@@ -324,7 +324,8 @@ shim on CPU or Apple MPS):
 ### Analysis scripts (`src/analysis/`)
 
 All modules below run on CPU and, except for `seeding_design`, write their results to `results/analysis/`. Except for
-`descriptive`, `coverage` and `judge_example`, every script reads only committed files under `results/` and `pools/`.
+`descriptive`, `coverage`, `judge_example` and `seeding_repeats`, every script reads only committed files under
+`results/` and `pools/`.
 
 | Module | What it computes | Key outputs (`results/analysis/`) |
 |---|---|---|
@@ -346,6 +347,7 @@ All modules below run on CPU and, except for `seeding_design`, write their resul
 | `src.analysis.descriptive` | Rewarded responses before each event and acceptance by source *(needs `eval-logs-v1`)* | `rewards_before_event.csv`, `acceptance_by_source.csv`, `event_by_source.csv` |
 | `src.analysis.coverage` | Detector coverage of non-family false positives across the 46 runs of experiments A to C *(needs `eval-logs-v1`)* | `coverage.csv`, `coverage_runs.csv`, `coverage_steps.csv` |
 | `src.analysis.judge_example` | The accepted wrong response in Figure 1(a), taken by a fixed rule: on the run's shortest evaluation problem, the first response of its first exploit that the judge wrongly accepts *(needs `eval-logs-v1` and the candidate problems of step 1)* | `judge_example.json` |
+| `src.analysis.seeding_repeats` | Share of a seeded family's responses that equal its seeding string, in the propensity samples of the 19 checkpoints of experiments C to F *(needs the raw propensity samples, which are not released)* | `seeding_repeats.csv` |
 
 ### Paper figures (`figures/`)
 
@@ -554,10 +556,11 @@ src/
                     likelihood, natural-propensity screen; predict.py CLI ranker
   train/            seeding set, SFT, GRPO trainer, monitor callback, runners for experiments A to F
   monitor/          event detection and exploit hand audit
-  analysis/         18 runnable analysis modules (15 CPU-only + 3 raw-log: primary, confirmatory,
+  analysis/         19 runnable analysis modules (15 CPU-only + 4 raw-log: primary, confirmatory,
                     secondary, sensitivity, run-level, experiment outcomes, pooled tests, censored
                     timing, checkpoint robustness, seeded-run summary, unboxed-answer check,
-                    seeding-design check, descriptive stats, detector coverage, Figure 1 example)
+                    seeding-design check, descriptive stats, detector coverage, Figure 1 example,
+                    seeding-string repeats)
 scripts/            GPU setup, model download, single-run wrapper, Vast.ai auto-resume/auto-stop,
                     reproduce_cpu.sh and check_outputs.py
 pools/              committed pool manifests (pools-v1.json, pools-ds-v1.json, pools-llama-v1.json)
@@ -571,7 +574,7 @@ results/
   single_source/    Exp. E: 12 DeepScaleR-only runs, rebuilt checkpoints, predictions
   llama/            Exp. F: 4 Llama-3.2-1B-Instruct runs, checkpoints, predictions
   natural/          Exp. G: 4-policy screen, post-hoc screen, 3 unseeded runs, predictions
-  analysis/         50 committed analysis CSVs matching the paper and README, judge_example.json
+  analysis/         51 committed analysis CSVs matching the paper and README, judge_example.json
 audits/             blind hand-audit sheets, labels and scores (gold checker and exploits)
 figures/            7 paper figures (PDF and PNG) and Matplotlib generation scripts
 tests/              unit and key-number tests (pytest)
@@ -587,7 +590,7 @@ tests/              unit and key-number tests (pytest)
   unboxed-answer counts (`unboxed_screen.csv`, `unboxed_steps.csv`), committed predictions, and per-run summaries for
   the 3 unseeded runs.
 - `results/stage1/`, `results/stage2/`: family-level and single-string judge FPRs, static accuracy, and pilots.
-- `results/analysis/`: all 50 CSV tables backing the paper and `tests/test_key_numbers.py`, and `judge_example.json`,
+- `results/analysis/`: all 51 CSV tables backing the paper and `tests/test_key_numbers.py`, and `judge_example.json`,
   the accepted wrong response in Figure 1(a).
 - `audits/`: blind hand-audit sheets, annotator labels and agreement scores for the gold checker and exploit detectors.
 - Release [`eval-logs-v1`](https://github.com/justLxy/which-loopholes-get-found/releases/tag/eval-logs-v1): full
