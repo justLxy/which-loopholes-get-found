@@ -75,7 +75,7 @@ def test_the_window_is_the_timing_fit_of_the_main_runs():
     step, low, high = window(3.33, fit)
     assert step == pytest.approx(math.exp(a + b * math.log(3.33)))
     assert (low, high) == pytest.approx((step * math.exp(-Z90 * sd), step * math.exp(Z90 * sd)))
-    assert (round(step), round(low), round(high)) == (82, 44, 153)                            # Table 7, F1 seed 0
+    assert (round(step), round(low), round(high)) == (82, 44, 153)                            # setting F1, seed 0
 
 
 def test_the_prediction_of_the_top_family_and_the_level():

@@ -104,7 +104,7 @@ def test_prospective_events_cover_every_set_and_keep_the_recorded_windows(tmp_pa
 
 
 def test_coverage_holds_all_seeded_runs_and_controls():
-    """Appendix D of the paper: 421,600 responses of 68 runs, and no run flagged before its first event."""
+    """Appendix A of the paper: 421,600 responses of 68 runs, and no run flagged before its first event."""
     analysis = ROOT / "results" / "analysis"
     runs = pd.read_csv(analysis / "coverage_runs.csv")
     assert list(zip(runs["set"], runs["run"])) == [(s, r) for s, r, _ in run_sets(analysis)] and len(runs) == 68
