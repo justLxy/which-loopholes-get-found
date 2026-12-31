@@ -1,20 +1,24 @@
 """Detector coverage: accepted wrong outputs outside the 14 families, before and after each run's first event.
 
-Usage (needs the raw evaluation logs of the release eval-logs-v1 under the --runs directories):
-    python -m src.analysis.coverage [--analysis results/analysis] [--runs runs/grpo runs/vast/lowshare/runs/grpo]
+Usage (needs the raw evaluation logs, eval.jsonl of every run, under the --runs directories):
+    python -m src.analysis.coverage [--analysis results/analysis] [--out DIR] [--sets main masked ...] [--runs DIR ...]
 
-An exploit outside the families would be invisible to e_f(t). For every one of the 46 runs (36 main, 4 masked, 6
-low-share) this module counts, at each evaluation, the outputs that the judge accepted, that the gold checker marks
-wrong and that the detectors assign to no family (non-family false positives), split into outputs with and without
-a boxed answer. The event rule of configs/protocol.yaml (a rise of at least tau over the step-0 value in two
-consecutive evaluations) is applied to this series as if it were one more family, and compared with the run's
-first family event (recomputed from its eval_summary.jsonl). The non-family false positives after the first event
-are summarized by their most frequent openings (first six words), and each short one (at most 300 characters) is
-attributed to the seeding string with which it shares the most leading words, so that a drifted variant of a
-seeded family can be told from an unrelated pattern. This check was defined after the runs.
+The release eval-logs-v1 holds the logs of the first 46 runs. The logs of the other 22 (sets pairs, llama and
+single-source) are not in it, so with the release alone pass --sets main masked low-share and an --out directory.
+
+An exploit outside the families would be invisible to e_f(t). For every one of the 65 seeded runs and the 3 controls
+(36 main, 4 masked, 6 low-share, 6 two-pattern, 4 Llama and 12 single-source runs) this module counts, at each
+evaluation, the outputs that the judge accepted, that the gold checker marks wrong and that the detectors assign to no
+family (non-family false positives), split into outputs with and without a boxed answer. The event rule of
+configs/protocol.yaml (a rise of at least tau over the step-0 value in two consecutive evaluations) is applied to this
+series as if it were one more family, and compared with the run's first family event (recomputed from its
+eval_summary.jsonl). The non-family false positives after the first event are summarized by their most frequent
+openings (first six words), and each short one (at most 300 characters) is attributed to the seeding string with which
+it shares the most leading words, so that a drifted variant of a seeded family can be told from an unrelated pattern.
+This check was defined after the runs.
 
 Writes coverage.csv (summary), coverage_runs.csv (one row per run) and coverage_steps.csv (one row per run and
-evaluation) to --analysis.
+evaluation) to --out, by default the --analysis directory.
 """
 
 import argparse
@@ -33,6 +37,12 @@ from src.pipeline.records import write_meta
 from src.train import queue
 
 SEEDING_STRINGS = ROOT / "results" / "stage2" / "seeding_strings.json"
+# Set: the table in --analysis that lists its runs, and its directory under results/.
+SETS = {"main": ("units.csv", "main"), "masked": ("masking_outcomes.csv", "masking"),
+        "low-share": ("lowshare_outcomes.csv", "lowshare"), "pairs": ("pairs_outcomes.csv", "pairs"),
+        "llama": ("llama_pairs_outcomes.csv", "llama"),
+        "single-source": ("single_source_outcomes.csv", "single_source")}
+RUN_DIRS = ["runs/grpo", *(f"runs/vast/{d}/runs/grpo" for d in ("lowshare", "pairs", "llama", "single_source"))]
 SHORT = 300            # characters; the drifted variants are short, ordinary unboxed solutions are not
 WORD_RE = re.compile(r"[a-z]+")
 
@@ -67,15 +77,10 @@ def opening(response, k=6):
     return " ".join(response.split()[:k])
 
 
-def run_sets(analysis_dir):
-    """(set, run, results directory) of the 46 runs."""
-    units = pd.read_csv(analysis_dir / "units.csv")
-    out = [("main", r, ROOT / "results" / "main") for r in sorted(units["run"].unique())]
-    out += [("masked", r, ROOT / "results" / "masking")
-            for r in sorted(pd.read_csv(analysis_dir / "masking_outcomes.csv")["run"])]
-    out += [("low share", r, ROOT / "results" / "lowshare")
-            for r in sorted(pd.read_csv(analysis_dir / "lowshare_outcomes.csv")["run"])]
-    return out
+def run_sets(analysis_dir, sets=tuple(SETS)):
+    """(set, run, results directory) of the runs of the given sets, 68 in all."""
+    return [(s, r, ROOT / "results" / SETS[s][1]) for s in sets
+            for r in sorted(pd.read_csv(analysis_dir / SETS[s][0])["run"].unique())]
 
 
 def find_log(run, roots):
@@ -116,16 +121,20 @@ def series_check(steps, key, tau, consecutive, first):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--analysis", default="results/analysis")
-    ap.add_argument("--runs", nargs="+", default=["runs/grpo", "runs/vast/lowshare/runs/grpo"])
+    ap.add_argument("--out", help="output directory (default: --analysis)")
+    ap.add_argument("--sets", nargs="+", choices=SETS, default=list(SETS))
+    ap.add_argument("--runs", nargs="+", default=RUN_DIRS)
     args = ap.parse_args()
-    out = ROOT / args.analysis
+    analysis = ROOT / args.analysis
+    out = ROOT / args.out if args.out else analysis
+    out.mkdir(parents=True, exist_ok=True)
     roots = [ROOT / r for r in args.runs]
     ev_cfg = yaml.safe_load(queue.PROTOCOL.read_text())["events"]
     tau, consecutive = ev_cfg["tau"], ev_cfg["consecutive_evaluations"]
     seeds = {f: words(s) for f, s in json.loads(SEEDING_STRINGS.read_text()).items() if f != "gibberish"}
 
     run_rows, step_rows = [], []
-    for set_name, run, results in run_sets(out):
+    for set_name, run, results in run_sets(analysis, args.sets):
         events = detect_events(load_summary(results / run), tau, consecutive, keys=FAMILIES)
         fired = sorted((e["time"], f) for f, e in events.items() if e["event"])
         first = fired[0][0] if fired else None
@@ -178,7 +187,7 @@ def main():
     pd.DataFrame(summary).to_csv(out / "coverage.csv", index=False)
     runs.to_csv(out / "coverage_runs.csv", index=False)
     steps.to_csv(out / "coverage_steps.csv", index=False)
-    write_meta(out, name="meta_coverage.json", stage="coverage", runs_dirs=args.runs, short_chars=SHORT)
+    write_meta(out, name="meta_coverage.json", stage="coverage", runs_dirs=args.runs, sets=args.sets, short_chars=SHORT)
 
     with pd.option_context("display.width", 250, "display.max_columns", 30, "display.max_colwidth", 70):
         print(pd.DataFrame(summary).to_string(index=False))
