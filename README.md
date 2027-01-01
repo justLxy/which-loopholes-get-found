@@ -79,6 +79,10 @@ on the held-out runs (`results/analysis/difficulty_auroc.csv`).
 | H2: hard prompts raise the risk | 7 of 12 run pairs with an event only on the hard pool, 0 only on easy | 0.016 | 0.031 |
 | H3: exploit-style SFT data raises the risk with dose | events 0, 2 and 7 at 0.3%, 1.2% and 4.0%; 0 in the 0% control | 0.056 | 0.056 (not rejected) |
 
+The labels H1 to H3 follow the frozen protocol, here and in the code, the configs and the result files. The current
+version of the paper numbers the last two in the order in which it introduces them: its H2 is the dose hypothesis (H3
+here), and its H3 is the difficulty hypothesis (H2 here).
+
 ![Main-run exploitation rate rise, winner rank and the two seeded patterns of each two-pattern run](figures/fig_h1.png)
 
 - **Winner prediction and timing:** In all 12 main runs with an event, the first family exploited had the highest
