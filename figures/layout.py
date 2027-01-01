@@ -1,5 +1,8 @@
 """Place panels and annotations at their final printed size, in mm from the top left."""
 
+import math
+from itertools import combinations
+
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle
@@ -16,6 +19,14 @@ def major_ticks_only(ax):
 def mark(color, hollow=False, lw=0.8):
     """Colors of a marker: hollow, or filled with a thin white edge that keeps overlapping markers apart."""
     return dict(fc="white", ec=color, lw=lw) if hollow else dict(fc=color, ec="white", lw=0.4)
+
+
+def mark_coincident_events(c, ax, points):
+    """Only mark centres less than one 300 dpi pixel apart at the final print size."""
+    positions = [c.position(ax, x, y) for x, y in points]
+    for a, b in combinations(positions, 2):
+        if math.dist(a, b) < 25.4 / 300:
+            c.text((a[0] + b[0]) / 2 + 2.6, (a[1] + b[1]) / 2 + 1.2, "×2", 7.2, ha="center")
 
 
 class Canvas:

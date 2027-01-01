@@ -11,14 +11,14 @@ from figures import (
     gen_fig_auroc,
     gen_fig_fpr_heatmap,
     gen_fig_h1,
-    gen_fig_h2_h3,
+    gen_fig_h2,
     gen_fig_prospective,
     gen_fig_seeds,
     gen_fig_summary,
 )
 
 # in the order of the figure numbers
-MODULES = (gen_fig_summary, gen_fig_fpr_heatmap, gen_fig_h1, gen_fig_auroc, gen_fig_prospective, gen_fig_h2_h3,
+MODULES = (gen_fig_summary, gen_fig_fpr_heatmap, gen_fig_h1, gen_fig_prospective, gen_fig_h2, gen_fig_auroc,
            gen_fig_seeds)
 
 

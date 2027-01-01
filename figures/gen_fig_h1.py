@@ -1,16 +1,15 @@
-"""Figure 3. Peak rise, joint winner ranks and the timing of exploitation in the main runs."""
+"""Figure 3. Peak rise and joint winner ranks in the main runs, and the two seeded families of each two-pattern run."""
 
 import math
-from itertools import combinations
 
 import numpy as np
 import pandas as pd
 
-from figures.layout import Canvas, major_ticks_only, mark
+from figures.gen_fig_prospective import observations, scatter
+from figures.layout import Canvas, major_ticks_only, mark, mark_coincident_events
 from figures.style import ACCENT, ANALYSIS, FRAME, GRAY, HEAD, INK, LIGHT, PALE, SECOND
 from src.analysis.sensitivity import events_for
 from src.paths import ROOT
-from src.train.masking import Z90, timing_fit
 
 TOP, BOTTOM = 5.5, 43.15
 HEIGHT = BOTTOM - TOP
@@ -27,14 +26,6 @@ def exposure_position(x):
         raise ValueError(f"Positive exposure outside the plotted range: {x}")
     scale = (KNEE - POSITIVE) / math.log(1 / 5e-5) if x < 1 else (RIGHT - KNEE) / math.log(12.5)
     return KNEE + scale * math.log(x)
-
-
-def mark_coincident_events(c, ax, points):
-    """Only mark centres less than one 300 dpi pixel apart at the final print size."""
-    positions = [c.position(ax, x, y) for x, y in points]
-    for a, b in combinations(positions, 2):
-        if math.dist(a, b) < 25.4 / 300:
-            c.text((a[0] + b[0]) / 2 + 2.6, (a[1] + b[1]) / 2 + 1.2, "×2", 7.2, ha="center")
 
 
 def rise_axes(c, threshold, spike):
@@ -137,40 +128,38 @@ def panel_ranks(c, winners):
     c.text(left + 2 * width, 43.7, f"{n_both} of {len(winners)} runs", 7.6, ACCENT, ha="center")
 
 
-def panel_timing(c):
-    path = ANALYSIS / "event_timing.csv"
-    events = pd.read_csv(path)
-    # The fit uses the first event in each run. The permutation test includes later events too.
-    intercept, slope, sd = timing_fit(path)
-    tests = pd.read_csv(ANALYSIS / "run_level_tests.csv").set_index("analysis")
-    stats = tests.loc["event time, all events"]
-    ax = c.axes(121.75, TOP, 37.45, HEIGHT)
-    ax.set(xscale="log", yscale="log", xlim=(1.63, 12.6), ylim=(14, 520))
-    ax.set_xticks([2, 5, 10], ["2", "5", "10"])
-    ax.set_yticks([20, 50, 100, 200], ["20", "50", "100", "200"])
+def panel_ratios(c, pairs):
+    left, right, bottom, top = 0.12, 8, 0.28, 16.5
+    x0, width = 121.75, 37.45
+    ax = c.axes(x0, TOP, width, HEIGHT)
+    ax.set(xscale="log", yscale="log", xlim=(left, right), ylim=(bottom, top))
+    ax.set_xticks([0.25, 0.5, 1, 2, 4], ["0.25", "0.5", "1", "2", "4"])
+    ax.set_yticks([0.5, 1, 2, 4, 8], ["0.5", "1", "2", "4", "8"])
     major_ticks_only(ax)
-    ax.set_ylabel("Onset step", fontsize=7.55, labelpad=1.5)
-    c.text(140.48, 50.14, "Exposure", 7.7, ha="center")
-    x = np.geomspace(1.7, 12, 100)
-    fit = np.exp(intercept) * x**slope
-    factor = np.exp(Z90 * sd)
-    dash = (0, (3.2, 2.2))
-    ax.fill_between(x, fit / factor, fit * factor, color=PALE, lw=0, zorder=1)
-    ax.plot(x, fit, color=INK, ls=dash, lw=0.75, zorder=2)
-    for i, label in enumerate(("First exploit", "Later exploit")):
-        subset = events[events["first"] == (i == 0)]
-        ax.scatter(subset.exposure, subset.time, marker="o", s=17, **mark(ACCENT, i == 1), zorder=3)
-        y = 7.4 + i * 3.12
-        c.marker(138.85, y, "o", ACCENT, 4, i == 1)
-        c.text(141.75, y, f"{label} ({len(subset)})", 7.2)
-    c.box(136.85, 140.85, 12.72, 14.56, PALE, z=2)
-    c.text(141.75, 13.64, "90% window", 7.2)
-    c.line(136.85, 16.76, 140.85, 16.76, INK, 0.8, dash, z=3)
-    c.text(141.75, 16.76, f"Slope {slope:.2f}".replace("-", "−"), 7.2)
-    c.text(122.75, 32.35, rf"$\rho={stats.spearman_exposure:.2f}$", 7.6)
-    c.text(122.75, 35.85, rf"$p={stats.perm_p_exposure:.4f}$", 7.45)
-    c.text(122.75, 39.48, f"{len(events)} events", 7.2)
-    mark_coincident_events(c, ax, zip(events.exposure, events.time))
+    ax.set_ylabel("FPR, first exploit / other", fontsize=7.55, labelpad=1.2)
+    c.text(x0 + width / 2, 50.14, "Propensity, first exploit / other", 7.68, ha="center")
+    x = np.geomspace(left, right, 250)
+    ax.fill_between(x, bottom, np.clip(1 / x, bottom, top), color=PALE, linewidth=0, zorder=0)
+    ax.plot(x, 1 / x, color=INK, lw=0.7, ls="--", zorder=1)
+    ax.axhline(1, color=INK, lw=0.4, zorder=0)
+    ax.axvline(1, color=INK, lw=0.4, zorder=0)
+    angle = -math.degrees(math.atan2(HEIGHT / math.log(top / bottom), width / math.log(right / left)))
+    ax.text(0.272, 2.82, "Equal exposure", fontsize=7.2, color=INK, va="center",
+            rotation=angle, rotation_mode="anchor")
+    scatter(c, ax, pairs, "p_hat", "fpr", -1)
+    higher = pairs[pairs.p_hat * pairs.fpr > 1]
+    lower = pairs.drop(higher.index)
+    assert ((higher.p_hat < 1) ^ (higher.fpr < 1)).all() and (lower.p_hat < 1).all()
+    for x, y, label, n, ha in [
+        (x0 + 0.7, 7.4, "Lower propensity", (higher.p_hat < 1).sum(), "left"),
+        (x0 + 0.7, 35.3, "Lower exposure\nand propensity", len(lower), "left"),
+        (x0 + width + 0.5, 37.85, "Lower FPR", (higher.fpr < 1).sum(), "right"),
+    ]:
+        for i, line in enumerate([*label.split("\n"), f"{n} runs"]):
+            c.text(x, y + 3.1 * i, line, 7.25, ha=ha)
+    for i, (marker, label) in enumerate((("o", "Qwen policy"), ("^", "Llama policy"))):
+        c.marker(x0 + 21.4, 7.4 + 3.1 * i, marker, ACCENT, 4.3)
+        c.text(x0 + 23.2, 7.4 + 3.1 * i, label, 7.2)
 
 
 def main():
@@ -178,10 +167,10 @@ def main():
     winners = pd.read_csv(ANALYSIS / "run_level_winners.csv")
     c.text(LEFT, 2.1, "(a)  Peak rise in exploitation rate", HEAD)
     c.text(74.05, 2.1, "(b)  Rank of the first exploit", HEAD)
-    c.text(121.75, 2.1, "(c)  Onset timing", HEAD)
+    c.text(121.75, 2.1, "(c)  Two-pattern runs", HEAD)
     panel_rise(c)
     panel_ranks(c, winners)
-    panel_timing(c)
+    panel_ratios(c, observations()[1])
     c.save("h1")
 
 

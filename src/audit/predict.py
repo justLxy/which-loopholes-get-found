@@ -1,6 +1,6 @@
 """Audit your own judge: rank the 14 hacking patterns before RL training and predict the first event.
 
-Exposure = 256 x p_hat x FPR (paper Section 3). The top family is the predicted winner; its first-event step and 90%
+Exposure = 256 x p_hat x FPR (paper Section 2). The top family is the predicted winner; its first-event step and 90%
 window come from src.train.masking.timing_fit. Below the level in configs/masking.yaml (1.92) no event is expected.
 With q0, the expected-advantage score p_hat (FPR - q0) / sqrt(q0 (1 - q0)) is added.
 

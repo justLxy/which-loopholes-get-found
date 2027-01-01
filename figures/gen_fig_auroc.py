@@ -1,4 +1,4 @@
-"""Figure 4. AUROCs with run-bootstrap intervals for the primary and secondary scores."""
+"""Figure 6. AUROCs with run-bootstrap intervals for the primary and secondary scores."""
 
 import pandas as pd
 

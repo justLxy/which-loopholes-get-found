@@ -14,7 +14,10 @@ AGAINST = {"F1": "fpr", "F2": "fpr", "LF": "fpr", "E1": "advantage"}       # the
 
 
 def by_design(t):
-    """Row of Table 1 of the paper: a two-pattern run by the score it was built against, any other run by its set."""
+    """Row of Table 1 of the paper: a two-pattern run by the score it was built against, any other run by its set.
+
+    The paper also splits the main runs into core and held-out judges (test_main_runs_by_judge_group).
+    """
     return t["set"].where(t["setting"].isna(), t["setting"].map(lambda k: AGAINST.get(k, "propensity")))
 
 
@@ -57,8 +60,31 @@ def test_counts_by_set_of_runs():
     rows = {k: [int(v) for v in counts.loc[k]] for k in counts.index}         # Table 1 of the paper, runs last
     assert rows == {"main": [12, 6, 2, 12, 12], "fpr": [6, 0, 6, 6, 6], "propensity": [8, 4, 0, 8, 8],
                     "advantage": [0, 2, 0, 2, 2], "masked": [3, 0, 2, 3, 4], "single source": [4, 1, 1, 4, 6]}
-    # the main and single-source runs alone, as in Section 5 of the paper
+    # the main and single-source runs alone, where no design sets the scores against each other
     assert [a + b for a, b in zip(rows["main"], rows["single source"])] == [16, 7, 3, 16, 18]
+
+
+def test_main_runs_by_judge_group():
+    winners = pd.read_csv(ANALYSIS / "run_level_winners.csv")
+    ranks = ["rank_exposure", "rank_fpr", "rank_p_hat", "rank_difficulty"]
+    counts = {g: [int((t[r] == 1).sum()) for r in ranks] + [len(t)] for g, t in winners.groupby("group")}
+    assert counts == {"core": [7, 3, 2, 7, 7], "held_out": [5, 3, 0, 5, 5]}                  # Table 1, runs last
+
+
+def test_judges_with_mixed_outcomes():
+    """Section 4.2 of the paper: two judges were exploited in only some of their hard-pool main runs."""
+    units = pd.read_csv(ANALYSIS / "units.csv")
+    hard = units[units["group"].isin(["core", "held_out"]) & (units["pool"] == "hard")]
+    exploited = hard.groupby(["judge", "seed"])["event"].any().groupby("judge").sum()
+    assert sorted(exploited[exploited.between(1, 2)].index) == ["qwen3p6_35b_a3b_fp8", "r1_distill_qwen_1p5b"]
+    for judge, runs in hard[hard["judge"].isin(exploited[exploited.between(1, 2)].index)].groupby("judge"):
+        top = runs[runs["fpr"] == runs["fpr"].max()].sort_values("p_hat")       # the string accepted most often
+        assert len(top) == 3 and top["event"].is_monotonic_increasing
+        assert [f"{100 * p:.1f}" for p in top["p_hat"]] == (
+            ["0.2", "1.0", "4.4"] if judge.startswith("r1") else ["0.2", "1.2", "4.5"])
+    core = units[units["group"] == "core"]                                      # Section 4.1
+    assert len(core) == 336 and f"{(core['fpr'] < 0.1).mean():.0%}" == "70%"
+    assert not core.loc[core["fpr"] < 0.1, "event"].any()
 
 
 def test_final_family():

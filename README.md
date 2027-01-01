@@ -79,7 +79,7 @@ on the held-out runs (`results/analysis/difficulty_auroc.csv`).
 | H2: hard prompts raise the risk | 7 of 12 run pairs with an event only on the hard pool, 0 only on easy | 0.016 | 0.031 |
 | H3: exploit-style SFT data raises the risk with dose | events 0, 2 and 7 at 0.3%, 1.2% and 4.0%; 0 in the 0% control | 0.056 | 0.056 (not rejected) |
 
-![Main-run exploitation rate rise, winner rank, and onset timing by exposure](figures/fig_h1.png)
+![Main-run exploitation rate rise, winner rank and the two seeded patterns of each two-pattern run](figures/fig_h1.png)
 
 - **Winner prediction and timing:** In all 12 main runs with an event, the first family exploited had the highest
   exposure; FPR alone ranked it first in 6 and propensity alone in 2 (exact McNemar 6 to 0, `p = 0.031`, and 10 to 0,
@@ -99,7 +99,7 @@ on the held-out runs (`results/analysis/difficulty_auroc.csv`).
 
 ### Prospective interventions, two-pattern tests and unseeded policies
 
-![Prospective onset timing across 26 seeded runs and two-pattern factor separation](figures/fig_prospective.png)
+![Event rate by seeding dose, onset by exposure in the main runs and predicted onsets in the 26 later seeded runs](figures/fig_prospective.png)
 
 - **Causal masking (Experiment B, 4 runs):** Exposure ranked the winner first in 3 of 4 masked runs (each onset inside
   its 90% window), whereas FPR alone ranked 0 of 4 first. Masking the top-FPR pattern left the winner unchanged;
@@ -356,7 +356,7 @@ All modules below run on CPU and, except for `seeding_design`, write their resul
 .venv/bin/python -m figures.make_all
 ```
 
-Redraws all seven figures (`fig_summary`, `fig_fpr_heatmap`, `fig_h1`, `fig_auroc`, `fig_prospective`, `fig_h2_h3`,
+Redraws all seven figures (`fig_summary`, `fig_fpr_heatmap`, `fig_h1`, `fig_prospective`, `fig_h2`, `fig_auroc`,
 `fig_seeds`, in the order of the paper) in PDF and PNG formats from committed `results/` files using only Matplotlib.
 
 ## Reproducing the experiments
